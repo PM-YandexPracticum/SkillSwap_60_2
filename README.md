@@ -28,9 +28,11 @@ npm run dev
 ```
 src/
 ├── api/                  # fetch-функции для загрузки JSON-моков
-├── app/
-│   ├── providers/        # StoreProvider, RouterProvider
-│   └── styles/           # global.css с CSS-переменными
+├── components/           # Компоненты
+│    ├── app/
+│    │   ├── providers/   # StoreProvider, RouterProvider
+│    │   └── styles/      # global.css с CSS-переменными
+│    ├── ui/              # UI - верстка компонентов
 ├── entities/             # Доменные модели: Skill, User, Request
 │   ├── skill/
 │   ├── user/
@@ -41,7 +43,6 @@ src/
 │   ├── hooks/            # useDebounce, useLocalStorage
 │   ├── lib/              # constants, helpers
 │   ├── types/            # общие TypeScript-типы
-│   └── ui/               # атомарные компоненты
 ├── store/                # Redux store и типизированные хуки
 └── widgets/              # Составные блоки: Header, SkillCard, FiltersBar
 
