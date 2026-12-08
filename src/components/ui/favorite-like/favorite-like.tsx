@@ -1,5 +1,3 @@
-import { type MouseEvent } from 'react'
-
 import type { FavoriteLikeProps } from './type'
 
 import styles from './favorite-like.module.css'
@@ -11,7 +9,7 @@ export function FavoriteLike({
   disabled = false,
   className,
 }: FavoriteLikeProps) {
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleClick = () => {
     if (disabled) return
     onClick(!isActive)
   }
