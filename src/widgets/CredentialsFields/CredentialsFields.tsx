@@ -1,5 +1,5 @@
 import styles from './CredentialsFields.module.css'
-import googleIcon from '../../shared/assets/icons/google.svg'
+import googleIcon from '../../shared/assets/icons/Google.svg'
 import appleIcon from '../../shared/assets/icons/Apple.svg'
 
 // 1. Создаем интерфейс пропсов
