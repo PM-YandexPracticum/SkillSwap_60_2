@@ -1,4 +1,4 @@
-import { Category } from './types';
+import { Category } from './types'
 
 export const categories: readonly Category[] = [
   { id: 'business', name: 'Бизнес и карьера' },
@@ -8,4 +8,3 @@ export const categories: readonly Category[] = [
   { id: 'home', name: 'Дом и уют' },
   { id: 'health', name: 'Здоровье и лайфстайл' },
 ]
-

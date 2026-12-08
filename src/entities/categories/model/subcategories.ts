@@ -1,4 +1,4 @@
-import { SubCategory } from './types';
+import { SubCategory } from './types'
 
 export const subcategories: readonly SubCategory[] = [
   // Бизнес и карьера
@@ -28,7 +28,11 @@ export const subcategories: readonly SubCategory[] = [
   { id: 'german', categoryId: 'languages', name: 'Немецкий' },
   { id: 'chinese', categoryId: 'languages', name: 'Китайский' },
   { id: 'japanese', categoryId: 'languages', name: 'Японский' },
-  { id: 'language-exam-preparation', categoryId: 'languages', name: 'Подготовка к экзаменам (IELTS, TOEFL)' },
+  {
+    id: 'language-exam-preparation',
+    categoryId: 'languages',
+    name: 'Подготовка к экзаменам (IELTS, TOEFL)',
+  },
 
   // Образование и развитие
   { id: 'personal-development', categoryId: 'education', name: 'Личностное развитие' },
