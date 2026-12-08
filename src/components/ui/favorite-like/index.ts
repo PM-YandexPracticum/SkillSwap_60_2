@@ -1,1 +1,1 @@
-export {FavoriteLike} from './favorite-like';
+export { FavoriteLike } from './favorite-like'
