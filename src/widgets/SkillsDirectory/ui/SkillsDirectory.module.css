@@ -1,0 +1,99 @@
+.directory {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.directoryPage {
+  max-width: 1136px;
+  margin: 0 auto;
+  padding: 32px 152px;
+}
+
+.directoryDropdown {
+  max-width: 1136px;
+  padding: 60px;
+  background-color: var(--color-surface, #fff);
+  border: 1px solid var(--color-border-caption, #69735d);
+  border-radius: var(--radius-md, 12px);
+  box-sizing: border-box;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.categoryGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.categoryContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+}
+
+.iconBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.badgeBusiness {
+  background-color: #EEE7F7;
+}
+
+.badgeArt {
+  background-color: #F7E7F2;
+}
+
+.badgeLanguages {
+  background-color: #EBE5C5;
+}
+
+.badgeEducation {
+  background-color: #E7F2F6;
+}
+
+.badgeHome {
+  background-color: #F7EBE5;
+}
+
+.badgeHealth {
+  background-color: #E9F7E7;
+}
+
+.badgeDefault {
+  background-color: #555;
+}
+
+.categoryTitle {
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--color-text-primary, #253017);
+}
+
+.subcategoryList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subcategoryText {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--color-text-secondary, #253017);
+}
