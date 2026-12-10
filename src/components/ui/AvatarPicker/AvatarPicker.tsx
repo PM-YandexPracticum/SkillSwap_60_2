@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import styles from './AvatarPicker.module.css'
-import defaultavatar from '@shared/assets/images/default-avatar.svg';
+import defaultavatar from '@/shared/assets/images/default-avatar.svg';
 
 interface AvatarPickerProps {
   image?: string
