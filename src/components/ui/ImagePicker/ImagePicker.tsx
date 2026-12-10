@@ -12,6 +12,44 @@ export interface ImagePickerProps {
   className?: string
 }
 
+const IMAGE_EXTENSIONS = [
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.gif',
+]
+
+function isImageFile(file: File, accept: string): boolean {
+  const fileName = file.name.toLowerCase()
+  const fileType = file.type.toLowerCase()
+
+  const isImage =
+    fileType.startsWith('image/') ||
+    IMAGE_EXTENSIONS.some((ext) => fileName.endsWith(ext))
+
+  if (!isImage) return false
+
+  const acceptedTypes = accept
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+
+  if (acceptedTypes.length === 0 || acceptedTypes.includes('image/*')) {
+    return true
+  }
+
+  return acceptedTypes.some((pattern) => {
+    if (pattern.startsWith('.')) {
+      return fileName.endsWith(pattern)
+    }
+    if (pattern.endsWith('/*')) {
+      return fileType.startsWith(pattern.slice(0, -1))
+    }
+    return fileType === pattern
+  })
+}
+
 export function ImagePicker({
   files,
   onChange,
@@ -29,9 +67,20 @@ export function ImagePicker({
     inputRef.current?.click()
   }
 
-  const handleFilesSelected = (selectedList: FileList | null) => {
+  const handleFilesSelected = (
+    selectedList: FileList | null,
+    options?: { filterByAccept?: boolean }
+  ) => {
     if (!selectedList || selectedList.length === 0) return
-    const nextFiles = Array.from(selectedList)
+
+    let nextFiles = Array.from(selectedList)
+
+    if (options?.filterByAccept) {
+      nextFiles = nextFiles.filter((file) => isImageFile(file, accept))
+    }
+
+    if (nextFiles.length === 0) return
+
     onChange(multiple ? [...files, ...nextFiles] : [nextFiles[0]])
   }
 
@@ -56,7 +105,7 @@ export function ImagePicker({
     event.preventDefault()
     setIsDragging(false)
     if (disabled) return
-    handleFilesSelected(event.dataTransfer.files)
+    handleFilesSelected(event.dataTransfer.files, { filterByAccept: true })
   }
 
   const handleRemoveFile = (indexToRemove: number) => {
