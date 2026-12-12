@@ -41,4 +41,21 @@ describe('ErrorPage', () => {
     expect(handlePrimaryAction).toHaveBeenCalledOnce()
     expect(handleSecondaryAction).toHaveBeenCalledOnce()
   })
+
+  it('renders the secondary action before the primary action', () => {
+    render(
+      <ErrorPage
+        image="/error.svg"
+        title="Страница не найдена"
+        description="Похоже, такой страницы не существует."
+        primaryAction={{ label: 'На главную', onClick: vi.fn() }}
+        secondaryAction={{ label: 'Сообщить об ошибке', onClick: vi.fn() }}
+      />,
+    )
+
+    const buttons = screen.getAllByRole('button')
+
+    expect(buttons[0]).toHaveTextContent('Сообщить об ошибке')
+    expect(buttons[1]).toHaveTextContent('На главную')
+  })
 })

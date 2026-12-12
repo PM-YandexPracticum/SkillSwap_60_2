@@ -31,10 +31,10 @@ export function ErrorPage({
         <p className={styles.description}>{description}</p>
 
         <div className={styles.actions}>
-          <Button onClick={primaryAction.onClick}>{primaryAction.label}</Button>
           <Button variant="outline" onClick={secondaryAction.onClick}>
             {secondaryAction.label}
           </Button>
+          <Button onClick={primaryAction.onClick}>{primaryAction.label}</Button>
         </div>
       </section>
     </main>
