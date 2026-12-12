@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { IconButton } from './IconButton'
 import styles from './IconButton.module.css'
 
-const icon = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18M3 12h18" /></svg>
+const icon = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M12 3v18M3 12h18" />
+  </svg>
+)
 
 describe('IconButton', () => {
   it('renders the icon, accessible name and button type by default', () => {
@@ -51,7 +55,16 @@ describe('IconButton', () => {
   })
 
   it('supports size, background variant and standard button attributes', () => {
-    render(<IconButton icon={icon} ariaLabel="Действие" size="large" variant="outline" title="Подсказка" className="custom-class" />)
+    render(
+      <IconButton
+        icon={icon}
+        ariaLabel="Действие"
+        size="large"
+        variant="outline"
+        title="Подсказка"
+        className="custom-class"
+      />,
+    )
     const button = screen.getByRole('button', { name: 'Действие' })
 
     expect(button).toHaveClass(styles.large, styles.outline, 'custom-class')
@@ -61,7 +74,9 @@ describe('IconButton', () => {
   it('blocks clicks when disabled and supports submit type', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
-    const { rerender } = render(<IconButton icon={icon} ariaLabel="Недоступно" onClick={onClick} disabled />)
+    const { rerender } = render(
+      <IconButton icon={icon} ariaLabel="Недоступно" onClick={onClick} disabled />,
+    )
     const button = screen.getByRole('button', { name: 'Недоступно' })
 
     await user.click(button)

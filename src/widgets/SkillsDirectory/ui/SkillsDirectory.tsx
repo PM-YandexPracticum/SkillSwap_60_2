@@ -8,10 +8,7 @@ export interface SkillsDirectoryProps {
   className?: string
 }
 
-export function SkillsDirectory({
-  variant = 'page',
-  className,
-}: SkillsDirectoryProps) {
+export function SkillsDirectory({ variant = 'page', className }: SkillsDirectoryProps) {
   const rootClasses = [
     styles.directory,
     variant === 'dropdown' ? styles.directoryDropdown : styles.directoryPage,
@@ -21,17 +18,12 @@ export function SkillsDirectory({
     .join(' ')
 
   return (
-    <section
-      className={rootClasses}
-      aria-label="Каталог категорий и подкатегорий навыков"
-    >
+    <section className={rootClasses} aria-label="Каталог категорий и подкатегорий навыков">
       <div className={styles.grid}>
         {categories.map((category) => {
           const categorySubcategories = getSubcategoriesByCategoryId(category.id)
           const { icon, badgeClass } = getCategoryIconById(category.id, styles)
-          const badgeClasses = [styles.iconBadge, badgeClass]
-            .filter(Boolean)
-            .join(' ')
+          const badgeClasses = [styles.iconBadge, badgeClass].filter(Boolean).join(' ')
 
           return (
             <div key={category.id} className={styles.categoryGroup}>
@@ -43,9 +35,7 @@ export function SkillsDirectory({
                 <ul className={styles.subcategoryList}>
                   {categorySubcategories.map((subcategory) => (
                     <li key={subcategory.id} className={styles.subcategoryItem}>
-                      <span className={styles.subcategoryText}>
-                        {subcategory.name}
-                      </span>
+                      <span className={styles.subcategoryText}>{subcategory.name}</span>
                     </li>
                   ))}
                 </ul>

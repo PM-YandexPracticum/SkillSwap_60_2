@@ -14,12 +14,14 @@
   gap: 12px;
   line-height: 24px;
   padding: 20px;
-  border: 1px dashed var(--color-border-caption, #69735D);
+  border: 1px dashed var(--color-border-caption, #69735d);
   border-radius: var(--radius-md, 12px);
   background-color: var(--color-surface, #fff);
   text-align: center;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .dropzoneDragging {
@@ -41,7 +43,7 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
-  color: var(--color-text-secondary, #69735D);
+  color: var(--color-text-secondary, #69735d);
 }
 
 .selectButton {
