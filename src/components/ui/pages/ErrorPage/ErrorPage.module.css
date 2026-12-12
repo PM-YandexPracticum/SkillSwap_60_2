@@ -25,7 +25,7 @@
 .title {
   margin-bottom: var(--space-md);
   color: var(--color-text);
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
   font-weight: 600;
   line-height: 1.2;
 }
