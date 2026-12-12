@@ -46,6 +46,7 @@
 }
 
 .actions > button {
+  flex: 1 1 0;
   min-width: 220px;
 }
 
@@ -64,6 +65,7 @@
   }
 
   .actions > button {
+    flex: none;
     width: 100%;
     min-width: 0;
   }
