@@ -42,7 +42,7 @@
     "cityId": "yekaterinburg",
     "birthDate": "1979-11-05",
     "gender": "female",
-    "avatarUrl": "/avatars/alexandrina.jpg",
+    "avatarUrl": "/avatars/aleksandrina.jpg",
     "aboutMe": "Управляю командами более 15 лет. Поделюсь, как выстраивать прозрачные процессы, проводить эффективные планёрки и разрешать конфликты. Разберем, как стать лидером, которого уважают, и как найти баланс между работой и личной жизнью.",
     "learningSubcategoryIds": ["team-management", "work-life-balance"],
     "createdAt": "2026-08-01T08:30:00.000Z"
@@ -90,7 +90,7 @@
     "cityId": "krasnodar",
     "birthDate": "1989-01-25",
     "gender": "female",
-    "avatarUrl": "/avatars/victoria.jpg",
+    "avatarUrl": "/avatars/viktoria.jpg",
     "aboutMe": "Свободно говорю на английском и итальянском. Помогу преодолеть языковой барьер, разобраться с грамматикой и подготовиться к международным экзаменам. Также расскажу, как собирать стильные капсулы гардероба и хранить вещи так, чтобы ничего не терялось.",
     "learningSubcategoryIds": ["english", "home-storage"],
     "createdAt": "2026-09-11T11:11:00.000Z"
@@ -150,7 +150,7 @@
     "cityId": "krasnodar",
     "birthDate": "1991-05-16",
     "gender": "female",
-    "avatarUrl": "/avatars/alexandra-s.jpg",
+    "avatarUrl": "/avatars/aleksandra-ekaterina-maria.jpg",
     "aboutMe": "Помогаю экспертам упаковать личный бренд и выйти на первых клиентов через соцсети. Провожу коуч-сессии по уверенности и росту.",
     "learningSubcategoryIds": ["personal-brand", "coaching"],
     "createdAt": "2024-01-20T10:00:00.000Z"
