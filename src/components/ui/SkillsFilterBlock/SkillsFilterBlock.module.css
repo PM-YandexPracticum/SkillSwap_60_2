@@ -1,0 +1,151 @@
+.group {
+  width: 100%;
+  max-width: 284px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #253017;
+  font-family: Roboto, var(--font-sans, sans-serif), sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.title {
+  padding: 0;
+  margin-bottom: 16px;
+  font-family: Jost, var(--font-sans, sans-serif), sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.checkbox {
+  display: grid;
+  flex: 0 0 20px;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+  appearance: none;
+  border: 1.5px solid #253017;
+  border-radius: 6px;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.checkbox:checked,
+.checkbox:indeterminate {
+  border-color: #abd27a;
+  background-color: #abd27a;
+}
+
+.checkbox:checked::before {
+  width: 6px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.checkbox:indeterminate::before {
+  width: 10px;
+  height: 2px;
+  background-color: #fff;
+  content: '';
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.row .option {
+  flex: 1;
+  min-width: 0;
+}
+
+.subcategories {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 4px 32px;
+}
+
+.expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 0;
+  color: #508826;
+  font: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.option:hover .checkbox:not(:checked, :indeterminate) {
+  border-color: #508826;
+}
+
+.checkbox:focus-visible,
+.toggle:focus-visible,
+.expand:focus-visible {
+  outline: 2px solid #508826;
+  outline-offset: 3px;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  margin-inline: 6px;
+  border: solid #253017;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.toggle[aria-expanded='true'] .chevron,
+.expand[aria-expanded='true'] .chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+
+@media (forced-colors: active) {
+  .checkbox {
+    appearance: auto;
+  }
+
+  .checkbox:checked::before,
+  .checkbox:indeterminate::before {
+    content: none;
+  }
+}
