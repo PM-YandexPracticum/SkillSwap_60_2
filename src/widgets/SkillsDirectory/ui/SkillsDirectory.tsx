@@ -1,17 +1,42 @@
+import { Fragment, type ReactNode } from 'react'
+import type { Category, SubCategory } from '@/entities/categories/model/types'
 import { categories } from '@/entities/categories/model/categories'
 import { getSubcategoriesByCategoryId } from '@/entities/categories/lib/categoryUtils'
 import { getCategoryIconById } from '../model/CategoryIcons'
 import styles from './SkillsDirectory.module.css'
 
-export interface SkillsDirectoryProps {
+interface DirectoryDisplayProps {
   variant?: 'page' | 'dropdown'
   className?: string
 }
 
-export function SkillsDirectory({
-  variant = 'page',
-  className,
-}: SkillsDirectoryProps) {
+interface DirectoryFilterProps {
+  variant: 'filter'
+  className?: string
+  categories: readonly Category[]
+  subcategories: readonly SubCategory[]
+  renderCategory: (category: Category, subcategories: readonly SubCategory[]) => ReactNode
+}
+
+export type SkillsDirectoryProps = DirectoryDisplayProps | DirectoryFilterProps
+
+export function SkillsDirectory(props: SkillsDirectoryProps) {
+  if (props.variant === 'filter') {
+    return (
+      <div className={props.className}>
+        {props.categories.map((category) => (
+          <Fragment key={category.id}>
+            {props.renderCategory(
+              category,
+              props.subcategories.filter((item) => item.categoryId === category.id),
+            )}
+          </Fragment>
+        ))}
+      </div>
+    )
+  }
+
+  const { variant = 'page', className } = props
   const rootClasses = [
     styles.directory,
     variant === 'dropdown' ? styles.directoryDropdown : styles.directoryPage,
