@@ -1,0 +1,23 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #253017;
+  font: 400 16px / 24px Roboto, Arial, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  background-color: #def0c5;
+}
+
+.button:focus-visible {
+  outline: 2px solid #6f9e3b;
+  outline-offset: 3px;
+}

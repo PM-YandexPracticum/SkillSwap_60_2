@@ -1,0 +1,42 @@
+.menu {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 260px;
+  padding: 39px;
+  border: 1px solid #b2b9a9;
+  border-radius: 12px;
+  background-color: #fff;
+  color: #253017;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 16px / 24px Roboto, Arial, sans-serif;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.item svg {
+  flex-shrink: 0;
+}
+
+.item:hover {
+  color: #508826;
+}
+
+.item:focus-visible {
+  outline: 2px solid #6f9e3b;
+  outline-offset: 3px;
+}
