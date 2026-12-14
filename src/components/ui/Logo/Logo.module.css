@@ -1,0 +1,11 @@
+.logo {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.logoImage { 
+    max-width: 40px;
+    max-height: 40px;
+}

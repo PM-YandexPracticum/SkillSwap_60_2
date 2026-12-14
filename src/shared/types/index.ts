@@ -18,7 +18,12 @@ export interface User {
   id: string
   name: string
   email: string
+  cityId: string
+  birthDate: string
+  gender: 'male' | 'female' | 'other'
   avatarUrl: string | null
+  aboutMe: string
+  learningSubcategoryIds: string[]
   createdAt: string
 }
 

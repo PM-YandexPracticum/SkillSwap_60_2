@@ -1,0 +1,8 @@
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 1136px;
+  max-width: 100vw;   /* <-- Чтобы на маленьких экранах не вылезала за край */
+  z-index: 1000;
+}
