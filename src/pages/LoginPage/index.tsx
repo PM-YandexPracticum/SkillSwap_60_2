@@ -5,6 +5,7 @@ import styles from './LoginPage.module.css'
 
 export default function LoginPage() {
   // Создаем состояние для полей
+  // Тестовая реализация, в будущем будет использоваться форма с валидацией и отправкой данных на сервер
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [emailError, setEmailError] = useState('')
@@ -28,6 +29,7 @@ export default function LoginPage() {
           onEmailChange={handleEmailChange}
           onPasswordChange={setPassword}
           emailError={emailError}
+          passwordHint="Сюда текст подсказки"
         />
       </div>
     </main>

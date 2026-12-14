@@ -16,6 +16,7 @@ interface CredentialsFieldsProps {
   emailPlaceholder?: string
   passwordLabel?: string
   passwordPlaceholder?: string
+  passwordHint?: string
 }
 
 export const CredentialsFields = ({
@@ -29,6 +30,7 @@ export const CredentialsFields = ({
   emailPlaceholder = 'Введите email',
   passwordLabel = 'Пароль',
   passwordPlaceholder = 'Введите пароль',
+  passwordHint,
 }: CredentialsFieldsProps) => {
   return (
     <div className={styles.container}>
@@ -62,6 +64,7 @@ export const CredentialsFields = ({
           value={password}
           onChange={onPasswordChange}
           error={passwordError}
+          hint={passwordHint}
         />
       </div>
     </div>
