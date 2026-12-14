@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { CredentialsFields } from '@/widgets/CredentialsFields/CredentialsFields'
 import { Button } from '@/components/ui/Button'
 import styles from './RegisterCredentialsStep.module.css'
+import { ROUTES } from '@/shared/lib/constants'
 
 interface RegisterCredentialsStepProps {
   email: string
@@ -11,6 +12,7 @@ interface RegisterCredentialsStepProps {
   emailError?: string
   passwordError?: string
   onNext: () => void
+  loginUrl?: string
 }
 
 export const RegisterCredentialsStep = ({
@@ -21,6 +23,7 @@ export const RegisterCredentialsStep = ({
   emailError,
   passwordError,
   onNext,
+  loginUrl = ROUTES.LOGIN,
 }: RegisterCredentialsStepProps) => {
   return (
     <div className={styles.container}>
@@ -39,7 +42,7 @@ export const RegisterCredentialsStep = ({
         Далее
       </Button>
 
-      <Link to="/login" className={styles.loginLink}>
+      <Link to={loginUrl} className={styles.loginLink}>
         Уже есть аккаунт? Войти
       </Link>
     </div>
