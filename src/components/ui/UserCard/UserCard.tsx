@@ -5,7 +5,7 @@ import defaultAvatar from '../../../shared/assets/images/default-avatar.svg'
 
 export type UserCardVariant = 'header' | 'catalog' | 'profile'
 
-export interface UserCardProps {
+export interface UserCardUIProps {
   id: string
   name: string
   avatarUrl: string | null
@@ -17,7 +17,7 @@ export interface UserCardProps {
   className?: string
 }
 
-export const UserCard = ({
+export const UserCardUI = ({
   id,
   name,
   avatarUrl,
@@ -27,7 +27,7 @@ export const UserCard = ({
   isLiked = false,
   onLikeChange,
   className,
-}: UserCardProps) => {
+}: UserCardUIProps) => {
   const [imgError, setImgError] = useState(false)
 
   const [liked, setLiked] = useState(isLiked)
