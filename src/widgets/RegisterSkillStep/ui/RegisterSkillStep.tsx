@@ -3,7 +3,7 @@ import { ImagePicker } from '@/components/ui/ImagePicker'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { getSubcategoriesByCategoryId } from '@/entities/categories/lib/categoryUtils'
+import { getSubcategoriesByCategoryId, getCategoryBySubcategoryId } from '@/entities/categories/lib/categoryUtils'
 import { categories } from '@/entities/categories/model/categories'
 import styles from './RegisterSkillStep.module.css'
 
@@ -25,7 +25,7 @@ export interface RegisterSkillStepProps {
 }
 
 export function RegisterSkillStep({ value, onChange, onBack, onComplete }: RegisterSkillStepProps) {
-  const subcategories = value.categoryId ? getSubcategoriesByCategoryId(value.categoryId) : []
+  const subcategories = getSubcategoriesByCategoryId(value.categoryId || null)
   const subcategoryOptions = subcategories.map(({ id, name }) => ({ value: id, label: name }))
 
   return (
@@ -62,7 +62,12 @@ export function RegisterSkillStep({ value, onChange, onBack, onComplete }: Regis
         options={subcategoryOptions}
         disabled={subcategoryOptions.length === 0}
         value={value.subcategoryId}
-        onChange={(subcategoryId) => onChange({ ...value, subcategoryId })}
+        onChange={(subcategoryId) => {
+          const category = getCategoryBySubcategoryId(subcategoryId)
+          if (!category) return
+
+          onChange({ ...value, categoryId: category.id, subcategoryId })
+        }}
       />
 
       <Textarea

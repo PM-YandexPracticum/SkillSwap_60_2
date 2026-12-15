@@ -37,7 +37,9 @@ describe('RegisterSkillStep', () => {
     const category = screen.getByRole('combobox', { name: 'Категория навыка' })
     const subcategory = screen.getByRole('combobox', { name: 'Подкатегория навыка' })
 
-    expect(subcategory).toBeDisabled()
+    await user.click(subcategory)
+    await user.click(screen.getByRole('option', { name: 'Фотография' }))
+    expect(category).toHaveValue('Творчество и искусство')
     await user.click(category)
     await user.click(screen.getByRole('option', { name: 'Бизнес и карьера' }))
     await user.click(subcategory)
