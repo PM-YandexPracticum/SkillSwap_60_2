@@ -1,7 +1,7 @@
 import search from '../../../shared/assets/images/search.png';
 import styles from './searchInput.module.css';
 
-export const SearchInput = ({   onSearch   }) => { 
+export const SearchInput = ({   onSearch   }: {onSearch: (query: string) => void }) =>  { 
         return ( 
                 <form 
                 className={styles.searchForm} 
@@ -9,7 +9,8 @@ export const SearchInput = ({   onSearch   }) => {
                 onSubmit={
                     (e) => { 
                         e.preventDefault()
-                        onSearch?.(e.currentTarget.elements.search.value);
+                        const input = e.currentTarget.elements.namedItem('search') as HTMLElement;
+                        onSearch?.(input.value);
                     }}
                     >
                         <img src={search} className={styles.searchIcon} alt="" aria-hidden="true"/>
