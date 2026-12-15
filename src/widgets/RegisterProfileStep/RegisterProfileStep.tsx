@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { User } from '@/shared/types'
 import { categories } from '@/entities/categories/model/categories'
-import { getSubcategoriesByCategoryId } from '@/entities/categories/lib/categoryUtils'
+import { getSubcategoriesByCategoryId, getCategoryBySubcategoryId } from '@/entities/categories/lib/categoryUtils'
 import { cities } from '@/entities/city'
 import { AvatarPicker } from '@/components/ui/AvatarPicker/AvatarPicker'
 import { Button } from '@/components/ui/Button'
@@ -87,6 +87,18 @@ export const RegisterProfileStep = ({
     }
   }
 
+  const handleSubcategoryChange = (subcategoryId: string) => {
+  onSubcategoryChange(subcategoryId)
+
+  if (!learningCategoryId) {
+    const category = getCategoryBySubcategoryId(subcategoryId)
+
+    if (category) {
+      onCategoryChange(category.id)
+    }
+  }
+}
+
   return (
     <section className={styles.step}>
       <div className={styles.avatarWrapper}>
@@ -134,7 +146,7 @@ export const RegisterProfileStep = ({
           placeholder="Выберите подкатегорию"
           options={subcategoryOptions}
           value={learningSubcategoryId}
-          onChange={onSubcategoryChange}
+          onChange={handleSubcategoryChange}
         />
       </div>
 
