@@ -65,15 +65,13 @@ export const RegisterProfileStep = ({
   onNext,
 }: RegisterProfileStepProps) => {
   const subcategoryOptions = useMemo<readonly SelectOption[]>(() => {
-    if (!learningCategoryId) {
-      return []
-    }
+    const items = getSubcategoriesByCategoryId(learningCategoryId || null);
 
-    return getSubcategoriesByCategoryId(learningCategoryId).map((subcategory) => ({
+    return items.map((subcategory) => ({
       value: subcategory.id,
       label: subcategory.name,
-    }))
-  }, [learningCategoryId])
+    }));
+  }, [learningCategoryId]);
 
   const handleCategoryChange = (categoryId: string) => {
     onCategoryChange(categoryId)
