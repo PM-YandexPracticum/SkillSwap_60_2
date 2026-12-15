@@ -1,0 +1,54 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  max-width: 436px;
+  color: #253017;
+  font-family: Roboto, var(--font-sans, sans-serif), sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.credentials {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Match the login layout without changing the shared Button. */
+.form .submit,
+.credentials > div > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 20px;
+  border-width: 1px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+}
+
+.form .submit {
+  padding-inline: 24px;
+}
+
+/* Only the two direct social buttons, not the password visibility control. */
+.credentials > div > button {
+  gap: 12px;
+  border-color: #69735d;
+}
+
+.credentials > div > button + button {
+  margin-top: -8px;
+}
+
+.error {
+  margin: 0;
+  color: #bf3920;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+}
