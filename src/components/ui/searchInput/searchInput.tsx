@@ -9,7 +9,7 @@ export const SearchInput = ({   onSearch   }: {onSearch: (query: string) => void
                 onSubmit={
                     (e) => { 
                         e.preventDefault()
-                        const input = e.currentTarget.elements.namedItem('search') as HTMLElement;
+                        const input = e.currentTarget.elements.namedItem('search') as HTMLInputElement;
                         onSearch?.(input.value);
                     }}
                     >
