@@ -16,6 +16,7 @@
   box-shadow: var(--shadow-sm);
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
 }
 
 @media (width <= 900px) {
