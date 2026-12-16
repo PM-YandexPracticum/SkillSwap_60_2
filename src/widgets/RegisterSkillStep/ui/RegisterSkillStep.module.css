@@ -1,0 +1,23 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 436px;
+  margin-inline: auto;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.actions > button {
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-base);
+  border-width: 1px;
+  border-radius: var(--radius-lg);
+}

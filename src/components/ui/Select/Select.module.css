@@ -1,0 +1,105 @@
+.select input {
+  text-overflow: ellipsis;
+}
+
+.select input:read-only {
+  caret-color: transparent;
+}
+
+.select input[aria-expanded='true'] {
+  position: relative;
+  z-index: 1;
+  border-color: #e4e8df;
+}
+
+.select > img {
+  pointer-events: none;
+}
+
+.select:has([aria-expanded='true']) {
+  position: relative;
+  z-index: 20;
+}
+
+.dropdown {
+  position: absolute;
+  inset: 0 0 auto;
+  padding-top: 48px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dropdown::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 1px solid #69735d;
+  border-radius: inherit;
+  pointer-events: none;
+  content: '';
+}
+
+.select [aria-invalid='true'] ~ .dropdown::after {
+  border-color: #bf3920;
+}
+
+.options {
+  max-height: 120px;
+  margin-right: 8px;
+  padding-block: 6px;
+  overflow: hidden auto;
+  border-radius: 0 0 11px 11px;
+  list-style: none;
+}
+
+.options[aria-multiselectable='true'] {
+  max-height: 300px;
+}
+
+.options::-webkit-scrollbar {
+  width: 4px;
+}
+
+.options::-webkit-scrollbar-track {
+  margin-block: 8px;
+}
+
+.options::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: #e4e8df;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .options {
+    scrollbar-color: #e4e8df transparent;
+    scrollbar-width: thin;
+  }
+}
+
+.options li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 20px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.options[aria-multiselectable='true'] li {
+  padding-inline: 12px;
+}
+
+.options img {
+  flex: none;
+}
+
+.options li:hover,
+.options .active {
+  background: #f9faf7;
+}
+
+.options [aria-disabled='true'],
+.options [role='presentation'] {
+  color: #69735d;
+  cursor: default;
+}

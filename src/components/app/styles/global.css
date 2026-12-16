@@ -10,6 +10,9 @@
   --color-border: #e5e7eb;
   --color-error: #ef4444;
   --color-success: #22c55e;
+  --color-focus: #6f9e3b;
+  --color-hover: #def0c5;
+  --color-active: #abd27a;
 
   /* Spacing */
   --space-xs: 4px;
