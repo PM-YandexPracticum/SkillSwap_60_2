@@ -35,11 +35,11 @@ export const CredentialsFields = ({
   return (
     <div className={styles.container}>
       {/* Кнопки */}
-      <Button variant="outline">
+      <Button variant="outline" size="form">
         <img src={googleIcon} alt="Google" width={24} height={24} />
         Продолжить с Google
       </Button>
-      <Button variant="outline">
+      <Button variant="outline" size="form">
         <img src={appleIcon} alt="Apple" width={24} height={24} />
         Продолжить с Apple
       </Button>

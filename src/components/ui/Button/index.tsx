@@ -5,6 +5,7 @@ export type ButtonVariant = 'primary' | 'outline'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
+  size?: 'form'
 }
 
 export function Button({
@@ -13,10 +14,11 @@ export function Button({
   disabled,
   type = 'button',
   variant = 'primary',
+  size,
   ...buttonProps
 }: ButtonProps) {
   const variantClassName = variant === 'outline' ? styles.outline : styles.primary
-  const buttonClassName = [styles.button, variantClassName, className].filter(Boolean).join(' ')
+  const buttonClassName = [styles.button, size === 'form' && styles.formSize, variantClassName, className].filter(Boolean).join(' ')
 
   return (
     <button {...buttonProps} className={buttonClassName} disabled={disabled} type={type}>
