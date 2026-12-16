@@ -41,9 +41,9 @@ function getActiveFiltersCount({
 >): number {
   let count = 0
   if (skillType !== 'all') count += 1
-  if (selectedSkillIds.length > 0) count += 1
+  count += selectedSkillIds.length
   if (gender !== 'all') count += 1
-  if (selectedCityIds.length > 0) count += 1
+  count += selectedCityIds.length
   return count
 }
 
