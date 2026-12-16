@@ -1,0 +1,159 @@
+.header {
+  position: relative;
+  width: 100%;
+  background: var(--color-bg);
+
+  height: 104px;
+  padding:36px 36px 20px 36px;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+
+}
+
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: #1f1f1f;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.arrow {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.arrowOpen {
+  transform: rotate(180deg);
+}
+
+
+/* .dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 640px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding: 24px 32px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+} */
+
+
+.buttonSkills {
+  position: static;
+}
+
+/* Обёртка не должна создавать свою систему позиционирования */
+.skillDropdown {
+  position: static;
+}
+
+.buttonSkills > .skillDropdown > div {
+  position: absolute;
+  /* top: calc(100% + 12px); */
+  top: 94px;
+  left: 225px;
+  padding: 24px 32px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 1px solid var(--color-text-secondary);
+  z-index: 1000;
+
+}
+
+.search {
+  width:527px;
+
+}
+.searchInput{
+  width:100%;
+  height:48px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.loginBtn,
+.registerBtn {
+  display: inline-flex;
+  align-items: center;
+  /* justify-content: center; */
+  height: 48px;
+  min-height: 0;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  align-self: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.loginBtn {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid #9dcd6b;
+}
+
+.registerBtn {
+  background: #9dcd6b;
+  color: #1f1f1f;
+  border: 1px solid #9dcd6b;
+}
+
+.loginBtn:hover {
+  background: #f5f9ef;
+}
+
+.registerBtn {
+  background: #9dcd6b;
+  color: #1f1f1f;
+  border: 1px solid #9dcd6b;
+}
+
+.registerBtn:hover {
+  background: #8bc35a;
+}
