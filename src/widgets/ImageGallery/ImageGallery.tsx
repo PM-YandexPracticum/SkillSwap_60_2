@@ -1,8 +1,8 @@
-import { IconButton } from '@/components/ui/iconbutton';
-import ArrowLeft from '../../../shared/assets/icons/ArrowLeft.svg';
-import ArrowRight from '../../../shared/assets/icons/ArrowRight.svg';
-import { useState } from 'react';
-import styles from './ImageGallery.module.css';
+import { IconButton } from '@/components/ui/iconbutton'
+import ArrowLeft from '../../shared/assets/icons/ArrowLeft.svg'
+import ArrowRight from '../../shared/assets/icons/ArrowRight.svg'
+import { useState } from 'react'
+import styles from './ImageGallery.module.css'
 
 export interface ImageGalleryProps {
   images: string[]
@@ -44,7 +44,6 @@ export const ImageGallery = ({ images, onImageChange }: ImageGalleryProps) => {
       .filter(({ index }) => index !== currentIndex)
       .slice(0, 3)
   }
-
 
   const visibleThumbnails = getVisibleThumbnails()
   const lastVisibleIndex =
