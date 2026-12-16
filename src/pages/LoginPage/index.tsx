@@ -1,37 +1,54 @@
-// TODO: реализовать страницу LoginPage
-import { useState } from 'react'
-import { CredentialsFields } from '../../widgets/CredentialsFields/CredentialsFields'
+import { useNavigate } from 'react-router-dom'
+import { AuthLayout } from '@/components/ui/AuthLayout/AuthLayout'
+import { AuthIllustration } from '@/components/ui/AuthIllustration/AuthIllustration'
+import { Button } from '@/components/ui/Button'
+import { Logo } from '@/components/ui/Logo/Logo'
+import { LoginForm } from '@/widgets/LoginForm'
+import { ROUTES } from '@/shared/lib/constants'
 import styles from './LoginPage.module.css'
 
 export default function LoginPage() {
-  // Создаем состояние для полей
-  // Тестовая реализация, в будущем будет использоваться форма с валидацией и отправкой данных на сервер
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [emailError, setEmailError] = useState('')
+  const navigate = useNavigate()
 
-  const handleEmailChange = (value: string) => {
-    setEmail(value)
-    if (!value.includes('@')) {
-      setEmailError('Введите корректный email')
-    } else {
-      setEmailError('')
-    }
+  const handleClose = () => {
+    navigate(ROUTES.HOME)
   }
 
+  const handleSubmit = () => {
+    // TODO: подключить авторизацию, когда будет готов Redux/API
+  }
+
+  const illustration = (
+    <AuthIllustration
+      title="Добро пожаловать в SkillSwap!"
+      description="Присоединяйтесь к SkillSwap и обменивайтесь знаниями и навыками с другими людьми"
+    />
+  )
+
   return (
-    <main className={styles.pageContainer}>
-      <div className={styles.card}>
-        {/* Передаем пропсы в компонент */}
-        <CredentialsFields
-          email={email}
-          password={password}
-          onEmailChange={handleEmailChange}
-          onPasswordChange={setPassword}
-          emailError={emailError}
-          passwordHint="Сюда текст подсказки"
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <Logo />
+
+        <Button
+          variant="outline"
+          className={styles.closeButton}
+          onClick={handleClose}
+          type="button"
+        >
+          Закрыть{' '}
+          <span className={styles.closeIcon} aria-hidden="true">
+            ×
+          </span>
+        </Button>
+      </header>
+
+      <main className={styles.content}>
+        <AuthLayout
+          leftContent={<LoginForm onSubmit={handleSubmit} />}
+          rightContent={illustration}
         />
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }
