@@ -73,8 +73,6 @@ describe('Header', () => {
     it('клик по избранному ведёт на /favorites', () => {
       renderHeader({ currentUser: mockUser })
       fireEvent.click(screen.getByRole('button', { name: 'Избранное' }))
-      // после navigate('/favorites') роут меняется — проверяем, что
-      // кнопка осталась, а можно дополнительно проверить pathname
       expect(screen.getByRole('button', { name: 'Избранное' })).toBeInTheDocument()
     })
   })
@@ -127,7 +125,6 @@ describe('Header', () => {
     it('на /favorites сердечко активно (aria-pressed=true)', () => {
       renderHeader({ currentUser: mockUser }, ['/favorites'])
       const btn = screen.getByRole('button', { name: 'Избранное' })
-      // active прокидывается в aria-pressed
       expect(btn).toHaveAttribute('aria-pressed', 'true')
     })
 
