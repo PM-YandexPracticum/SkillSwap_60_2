@@ -1,20 +1,38 @@
 import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
 import { SkillsDropdown } from '@/components/SkillsDropdown/SkillsDropdown'
 import { IconButton } from '@/components/ui/iconbutton'
+import { SearchInput } from '@/components/ui/searchInput/searchInput'
+import { HeaderAccount } from '@/components/ui/HeaderAccount'
+import type { User } from '@/shared/types'
+import { SkillsDirectory } from '../SkillsDirectory/ui/SkillsDirectory'
+
 import chevronDown from '@/shared/assets/icons/chevron-down.svg'
 import chevronUp from '@/shared/assets/icons/chevron-up.svg'
 import moonIcon from '@/shared/assets/icons/moon.svg'
 import sunIcon from '@/shared/assets/icons/sun.svg'
-import { SkillsDirectory } from '../SkillsDirectory/ui/SkillsDirectory'
-
+import notification from '@/shared/assets/icons/notification.svg'
+import like from '@/shared/assets/icons/like.svg'
+import likeActive from '@/shared/assets/icons/likeActive.svg'
 
 import styles from './Header.module.css'
 
-export const Header = () => {
+interface HeaderProps {
+  currentUser: User | null
+  onLogout?: () => void
+  onLogin?: () => void
+}
+
+export const Header = ({ currentUser, onLogout, onLogin }: HeaderProps) => {
   const [isSkillsOpen, setIsSkillsOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const location = useLocation()
+  const navigate = useNavigate()
+  const isFavoritesPage = location.pathname === '/favorites'
 
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
   const handleCloseSkills = () => setIsSkillsOpen(false)
@@ -23,10 +41,12 @@ export const Header = () => {
     <header className={styles.header}>
       <div className={styles.container}>
         <Logo />
+
         <nav className={styles.nav}>
           <a href="/about" className={styles.navLink}>
             О проекте
           </a>
+
           <div className={styles.buttonSkills}>
             <button
               type="button"
@@ -37,11 +57,7 @@ export const Header = () => {
               aria-haspopup="true"
             >
               <span>Все навыки</span>
-              <img
-                src={isSkillsOpen ? chevronUp : chevronDown}
-                alt={isSkillsOpen ? 'Открыть меню навыков' : 'Закрыть меню навыков'}
-                className={styles.chevron}
-              />
+              <img src={isSkillsOpen ? chevronUp : chevronDown} alt="" className={styles.chevron} />
             </button>
 
             {isSkillsOpen && (
@@ -54,39 +70,64 @@ export const Header = () => {
           </div>
         </nav>
 
-       <div className={styles.search}>
-          {/* <img src={searchIcon} alt="" className={styles.searchIcon} /> */}
-          <input
-            type="search"
-            placeholder="Искать навык"
-            className={styles.searchInput}
-            aria-label="Искать навык"
-            // value={query}
-            // onChange={(e) => setQuery(e.target.value)}
+        <div className={styles.search}>
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSearch={(q) => console.log(q)}
           />
         </div>
 
         <div className={styles.actions}>
           <IconButton
-            icon={
-                <img
-                src={isDark ? sunIcon : moonIcon}
-                alt=""
-                className={styles.themeIcon}
-              />
-            }
+            icon={<img src={isDark ? sunIcon : moonIcon} alt="" className={styles.themeIcon} />}
             ariaLabel={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
             variant="ghost"
             size="medium"
             active={isDark}
             onClick={() => setIsDark((v) => !v)}
           />
-          </div>
 
-          <div className={styles.actions}>
-            <Button className={styles.loginBtn}>Войти</Button>
-            <Button className={styles.registerBtn}>Зарегистрироваться</Button>
-          </div>
+          {currentUser ? (
+            <>
+              <IconButton
+                icon={<img src={notification} alt="" className={styles.actionIcon} />}
+                ariaLabel="Уведомления"
+                variant="ghost"
+                size="medium"
+              />
+
+              <IconButton
+                icon={
+                  <img
+                    src={isFavoritesPage ? likeActive : like}
+                    alt=""
+                    className={styles.actionIcon}
+                  />
+                }
+                ariaLabel="Избранное"
+                variant="ghost"
+                size="medium"
+                active={isFavoritesPage}
+                onClick={() => navigate('/favorites')}
+              />
+
+              <HeaderAccount
+                name={currentUser.name}
+                avatarUrl={currentUser.avatarUrl}
+                profileUrl={`/users/${currentUser.id}`}
+                onLogout={() => onLogout?.()}
+              />
+            </>
+          ) : (
+            <>
+              <Button className={styles.loginBtn} onClick={onLogin}>
+                Войти
+              </Button>
+              <Button className={styles.registerBtn}>Зарегистрироваться</Button>
+            </>
+          )}
+        </div>
       </div>
     </header>
   )
