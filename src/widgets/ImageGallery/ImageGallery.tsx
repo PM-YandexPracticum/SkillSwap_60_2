@@ -1,4 +1,4 @@
-import { IconButton } from '../iconbutton';
+import { IconButton } from '@/components/ui/iconbutton';
 import ArrowLeft from '../../../shared/assets/icons/ArrowLeft.svg';
 import ArrowRight from '../../../shared/assets/icons/ArrowRight.svg';
 import { useState } from 'react';
