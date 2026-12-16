@@ -6,6 +6,7 @@ import { Logo } from '@/components/ui/Logo/Logo'
 import { LoginForm } from '@/widgets/LoginForm'
 import { ROUTES } from '@/shared/lib/constants'
 import styles from './LoginPage.module.css'
+import crossIcon from '@/shared/assets/icons/cross.svg'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -32,14 +33,13 @@ export default function LoginPage() {
 
         <Button
           variant="outline"
+          size="form"
           className={styles.closeButton}
           onClick={handleClose}
           type="button"
         >
-          Закрыть{' '}
-          <span className={styles.closeIcon} aria-hidden="true">
-            ×
-          </span>
+          Закрыть
+          <img className={styles.closeIcon} src={crossIcon} alt="" />
         </Button>
       </header>
 

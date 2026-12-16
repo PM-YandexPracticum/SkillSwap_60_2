@@ -151,10 +151,10 @@ export const RegisterProfileStep = ({
       </div>
 
       <div className={styles.actions}>
-        <Button variant="outline" type="button" onClick={onBack}>
+        <Button variant="outline" size="form" type="button" onClick={onBack}>
           Назад
         </Button>
-        <Button variant="primary" type="button" onClick={onNext}>
+        <Button variant="primary" size="form" type="button" onClick={onNext}>
           Продолжить
         </Button>
       </div>
