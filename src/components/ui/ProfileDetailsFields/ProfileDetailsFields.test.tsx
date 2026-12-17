@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ProfileDetailsFields, type ProfileDetailsValue } from './index'
 
@@ -33,5 +33,20 @@ describe('ProfileDetailsFields', () => {
     fireEvent.focus(screen.getByRole('combobox', { name: 'Город' }))
     fireEvent.click(screen.getByRole('option', { name: 'Казань' }))
     expect(onChange).toHaveBeenLastCalledWith({ ...profile, cityId: 'kazan' })
+  })
+
+  it('passes the updated birth date in ISO format and restores focus to the field', () => {
+    const onChange = vi.fn()
+    render(<ProfileDetailsFields value={profile} onChange={onChange} />)
+
+    const birthDate = screen.getByLabelText('Дата рождения')
+    fireEvent.keyDown(birthDate, { key: 'Enter' })
+    const calendar = within(screen.getByRole('dialog', { name: 'Выбор даты' }))
+
+    fireEvent.click(calendar.getByRole('button', { name: /29 октября 1995/ }))
+    fireEvent.click(calendar.getByRole('button', { name: 'Выбрать' }))
+
+    expect(onChange).toHaveBeenLastCalledWith({ ...profile, birthDate: '1995-10-29' })
+    expect(birthDate).toHaveFocus()
   })
 })
