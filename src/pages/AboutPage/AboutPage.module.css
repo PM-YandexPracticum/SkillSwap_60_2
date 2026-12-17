@@ -1,0 +1,76 @@
+.aboutPage {
+  background-color: var(--color-bg-secondary);
+  padding-top: 30px;
+  padding-bottom: 60px;
+  font-family: Roboto, sans-serif;
+  color: var(--color-text);
+}
+
+.aboutPageContainer {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0px 35px;
+}
+
+.aboutPageTitle {
+  margin-bottom: 30px;
+  font-family: "Jost", sans-serif;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+}
+
+.aboutPageList {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px 25px;
+}
+
+.aboutPageItem {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding: 40px 30px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+}
+
+.aboutPageItemTop {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.aboutPageItemPersonTitle {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.aboutPageItemDescriptionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aboutPageItemImage {
+  width: 100px;
+  height: 100px;
+  border-radius: 100%;
+  overflow: hidden;
+}
+
+.aboutPageItemImage img {
+  object-fit: cover;
+}
+
+.aboutPageItemGithubLink {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.aboutPageItemGithubLink a {
+  text-decoration: underline;
+}
