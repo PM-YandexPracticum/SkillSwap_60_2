@@ -68,8 +68,14 @@
   padding: 16px;
   border: 1px solid #b2b9a9;
   border-radius: 12px;
-  background-color: #fff;
+  background-color: #e8f4d9;
   box-shadow: var(--shadow-md, 0 4px 6px rgb(0 0 0 / 7%));
+}
+
+.toast .icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
 }
 
 @media (hover: hover) and (pointer: fine) {
