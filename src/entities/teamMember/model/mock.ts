@@ -10,11 +10,11 @@ import avatar7 from '@/shared/assets/images/aboutPage/demchenko_kseniya.jpg';
 export const teamMembersMock: TeamMember[] = [
   {
     id: 1,
-    name: 'Бисултанова Танзила',
+    name: 'Сиротин Артём',
     role: 'Тимлид',
     about: 'Магистрант по направленю «Информатика и вычислительная техника». В данном проекте я координирую работу команды, распределяю задачи, провожу код-ревью и дорабатываю макет для общего удобства. Моя главная цель — создать для ребят такие условия, в которых каждый может выдать свой максимум без выгорания.',
     avatar: avatar1,
-    githubUrl: 'https://github.com/USERNAME',
+    githubUrl: 'https://github.com/Gran1d',
   },
   {
     id: 2,
