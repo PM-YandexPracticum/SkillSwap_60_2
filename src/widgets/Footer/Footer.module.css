@@ -1,0 +1,49 @@
+li { 
+    list-style: none;
+}
+
+.footer { 
+    display: flex;
+    padding: 32px 36px 32px 36px;
+    min-height: 232px;
+    width: 100%;
+    background-color: #ffffff;
+}
+
+.footerInfo { 
+    margin-right: 189px;
+    display: flex;
+    flex-direction: column;
+    gap: 116px;
+}
+
+.footerDetails { 
+    display: flex;
+    flex-grow: 1;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.footerDetails .FooterList  { 
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footerDetails .FooterList .FooterItems .FooterNav { 
+        color: #253017;
+        font-size: 16px;
+        line-height: 24px;
+        letter-spacing: 2%;
+        font-weight: 400;
+        
+}
+
+.SkillSwap { 
+    color: #69735D;
+    letter-spacing: 2%;
+    line-height: 16px;
+    font-size: 12px;
+    font-style: Regular;
+    font-weight: 400;
+}
