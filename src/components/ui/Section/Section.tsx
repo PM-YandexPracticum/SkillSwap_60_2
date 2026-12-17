@@ -28,13 +28,7 @@ export interface SectionProps {
   children: ReactNode
 }
 
-export function Section({
-  title,
-  count,
-  action,
-  sort,
-  children,
-}: SectionProps) {
+export function Section({ title, count, action, sort, children }: SectionProps) {
   const titleId = useId()
   const sortId = useId()
 

@@ -80,10 +80,12 @@ export function RegisterSkillStep({ value, onChange, onBack, onComplete }: Regis
       <ImagePicker files={value.images} onChange={(images) => onChange({ ...value, images })} />
 
       <div className={styles.actions}>
-        <Button variant="outline" onClick={onBack}>
+        <Button variant="outline" size="form" onClick={onBack}>
           Назад
         </Button>
-        <Button type="submit">Продолжить</Button>
+        <Button type="submit" size="form">
+          Продолжить
+        </Button>
       </div>
     </form>
   )

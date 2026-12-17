@@ -38,7 +38,7 @@ export const RegisterCredentialsStep = ({
         passwordHint="Пароль должен содержать не менее 8 знаков"
       />
 
-      <Button variant="primary" onClick={onNext}>
+      <Button variant="primary" size="form" onClick={onNext}>
         Далее
       </Button>
 

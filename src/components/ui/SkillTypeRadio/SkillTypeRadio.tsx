@@ -19,11 +19,7 @@ const OPTIONS: readonly RadioOption<SkillTypeRadioValue>[] = [
   { value: 'teach', label: 'Могу научить' },
 ]
 
-export function SkillTypeRadio({
-  value,
-  onChange,
-  name,
-}: SkillTypeRadioProps) {
+export function SkillTypeRadio({ value, onChange, name }: SkillTypeRadioProps) {
   return (
     <RadioGroup
       name={name}

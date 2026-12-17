@@ -1,5 +1,2 @@
 export { SkillTypeRadio } from './SkillTypeRadio'
-export type {
-  SkillTypeRadioProps,
-  SkillTypeRadioValue,
-} from './SkillTypeRadio'
+export type { SkillTypeRadioProps, SkillTypeRadioValue } from './SkillTypeRadio'

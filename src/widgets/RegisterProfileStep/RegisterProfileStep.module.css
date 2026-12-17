@@ -1,11 +1,7 @@
 .step {
   width: 100%;
-  max-width: 560px;
+  max-width: 436px;
   margin: 0 auto;
-  padding: var(--space-xl);
-  background-color: var(--color-bg);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -19,27 +15,23 @@
 .fields {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
 
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
+  gap: var(--space-lg);
 }
 
 .actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
 @media (width <= 560px) {
   .row {
-    grid-template-columns: 1fr;
-  }
-
-  .actions {
     grid-template-columns: 1fr;
   }
 }
