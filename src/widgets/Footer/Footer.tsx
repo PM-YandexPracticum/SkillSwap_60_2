@@ -7,16 +7,16 @@ export const Footer = () => {
                 <ul className={styles.footerInfo}>
                     <Logo />
                     <li>
-                        <a href="#" className={styles.SkillSwap}>SkillSwap — 2025</a>
+                        <a href="#" className={styles.SkillSwap}>SkillSwap — 2025</a>
                     </li>
                 </ul>
                 <div className={styles.footerDetails}>
                 <ul className={styles.FooterList}>
                         <li className={styles.FooterItems}>
-                            <a href="#" className={styles.FooterNav}>О проекте</a>
+                            <a href="#" className={styles.FooterNav}>О проекте</a>
                         </li> 
                         <li className={styles.FooterItems}>
-                            <a href="#" className={styles.FooterNav}>Все навыки</a>
+                            <a href="#" className={styles.FooterNav}>Все навыки</a>
                         </li>
                 </ul>         
                 <ul className={styles.FooterList}>

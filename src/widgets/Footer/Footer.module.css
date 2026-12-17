@@ -4,10 +4,10 @@ li {
 
 .footer { 
     display: flex;
-    padding: 32px 36px 32px 36px;
+    padding: 32px  36px;
     min-height: 232px;
     width: 100%;
-    background-color: #ffffff;
+    background-color: #fff;
 }
 
 .footerInfo { 
@@ -36,7 +36,6 @@ li {
         line-height: 24px;
         letter-spacing: 2%;
         font-weight: 400;
-        
 }
 
 .SkillSwap { 
@@ -44,6 +43,5 @@ li {
     letter-spacing: 2%;
     line-height: 16px;
     font-size: 12px;
-    font-style: Regular;
     font-weight: 400;
 }
