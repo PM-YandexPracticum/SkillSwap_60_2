@@ -49,10 +49,13 @@
 }
 
 .aboutPageItemDescriptionBlock {
-  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.aboutPageItemFeedback {
+  margin-top: auto;
 }
 
 .aboutPageItemImage {

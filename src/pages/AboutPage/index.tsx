@@ -23,7 +23,7 @@ export default function AboutPage() {
                 <p>Обо мне:</p>
                 <p>{member.about}</p>
               </div>
-              <div className={styles.aboutPageItemDescriptionBlock}>
+              <div className={`${styles.aboutPageItemDescriptionBlock} ${styles.aboutPageItemFeedback}`}>
                 <p>Связаться со мной:</p>
                 <div className={styles.aboutPageItemGithubLink}>
                   <img src={githubLogo} alt="Github logo" aria-hidden="true"/>

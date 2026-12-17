@@ -1,5 +1,5 @@
 import type { TeamMember } from './types';
-import avatar1 from '@/shared/assets/images/aboutPage/about_page_1.png';
+import avatar1 from '@/shared/assets/images/aboutPage/sirotin_artem.jpg';
 import avatar2 from '@/shared/assets/images/aboutPage/elmira_magomedova.jpg';
 import avatar3 from '@/shared/assets/images/aboutPage/dariia_medvedkova.jpg';
 import avatar4 from '@/shared/assets/images/aboutPage/andrey_pletnev.jpg';
@@ -7,13 +7,17 @@ import avatar5 from '@/shared/assets/images/aboutPage/smirnova_mariia.jpg';
 import avatar6 from '@/shared/assets/images/aboutPage/sokolova_arina.jpg';
 import avatar7 from '@/shared/assets/images/aboutPage/demchenko_kseniya.jpg';
 import avatar8 from '@/shared/assets/images/aboutPage/anastasiya_lavrinovich.jpg';
+import avatar9 from '@/shared/assets/images/aboutPage/korchagin_nikita.jpg';
+import avatar10 from '@/shared/assets/images/aboutPage/blinov_maxim.jpg';
+import avatar11 from '@/shared/assets/images/aboutPage/lomovskoy_andrey.jpg';
+import avatar12 from '@/shared/assets/images/aboutPage/marat_muhametgaliev.jpg';
 
 export const teamMembersMock: TeamMember[] = [
   {
     id: 1,
     name: 'Сиротин Артём',
     role: 'Тимлид',
-    about: 'Магистрант по направленю «Информатика и вычислительная техника». В данном проекте я координирую работу команды, распределяю задачи, провожу код-ревью и дорабатываю макет для общего удобства. Моя главная цель — создать для ребят такие условия, в которых каждый может выдать свой максимум без выгорания.',
+    about: 'Окончил бакалавр МИЭМ НИУ ВШЭ по направлению "Информатика и вычислительная техника". На данный момент в поисках работы в бигтехе, параллельно работаю над разными проектами. В фронтенд пришел из-за интереса разрабатывать визуальные части проекта, нравится быть ближе к пользователю. В данном проекте выступаю в роли тимлида, декомпозирую задачи, проверяю выполненные задачи разработчиков, а также сам выполняю некоторые задачи.',
     avatar: avatar1,
     githubUrl: 'https://github.com/Gran1d',
   },
@@ -72,5 +76,37 @@ export const teamMembersMock: TeamMember[] = [
     about: 'Заканчиваю бакалавриат по специальности «Математик-программист». Увлеклась фронтенд-разработкой и решила углубиться в неё, чтобы в дальнейшем развиваться в этом направлении. В проекте отвечаю за реализацию поставленных задач и компонентов интерфейса.',
     avatar: avatar8,
     githubUrl: 'https://github.com/bublick-mex',
+  },
+  {
+    id: 9,
+    name: 'Корчагин Никита',
+    role: 'Разработчик',
+    about: 'Занимаюсь фронтендом из интереса. В свободное время делаю небольшие сайты, пробую новое и заодно осваиваю полезный навык.',
+    avatar: avatar9,
+    githubUrl: 'https://t.me/nightmxree',
+  },
+  {
+    id: 10,
+    name: 'Блинов Максим',
+    role: 'Разработчик',
+    about: 'Учусь на  бакалавриате по специальности «Информационные системы и технологии». В свободное время занимаюсь спортом и изучением чего-то нового. В проекте отвечаю за реализацию поставленных задач.',
+    avatar: avatar10,
+    githubUrl: 'https://github.com/ch1nasski',
+  },
+  {
+    id: 11,
+    name: 'Ломовской Андрей',
+    role: 'Разработчик',
+    about: 'Сижу на стуле, нажимаю какие-то кнопочки и зарабатываю деньги. Люблю чай и кофе, и печеньки. Играю в доту и в кс2. Могу быть недоступен из-за множества дел, но пытаюсь найти благоразумие и не сойти с ума. Вроде бы всё. А, ну если меня искать, то ищите в пк клубе :)',
+    avatar: avatar11,
+    githubUrl: 'https://github.com/AndreyAlexsandrovich',
+  },
+  {
+    id: 12,
+    name: 'Мухаметгалиев Марат',
+    role: 'Разработчик',
+    about: 'По специальности «Организация перевозок и управление на транспорте (по видам)». Стараюсь пробовать себя в IT, надеюсь получится реализовать себя в этой сфере. В проекте выполняю поставленные задачи.',
+    avatar: avatar12,
+    githubUrl: 'https://github.com/maratmuhametgaliev1-hue',
   },
 ];
