@@ -3,13 +3,11 @@ export type SkillType = 'teach' | 'learn'
 
 export interface Skill {
   id: string
-  title: string
-  description: string
-  type: SkillType
-  category: string
-  tags: string[]
-  imageUrl: string | null
   authorId: string
+  title: string
+  subcategoryId: string
+  description: string
+  imageUrls: string[]
   createdAt: string
 }
 

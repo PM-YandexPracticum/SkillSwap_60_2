@@ -1,0 +1,100 @@
+import { Button } from '@/components/ui/Button'
+import { UserCardUI } from '@/components/ui/UserCard/UserCard'
+import type { SkillTagItem, UserCardFullProps } from './types'
+import styles from './UserCardFull.module.css'
+
+const MAX_VISIBLE_TAGS = 2
+
+const CATEGORY_CLASS_MAP: Record<string, string> = {
+  business: styles.categoryBusiness,
+  art: styles.categoryArt,
+  languages: styles.categoryLanguages,
+  education: styles.categoryEducation,
+  home: styles.categoryHome,
+  health: styles.categoryHealth,
+}
+
+interface SkillTagsListProps {
+  items: readonly SkillTagItem[]
+}
+
+function SkillTagsList({ items }: SkillTagsListProps) {
+  const visibleItems = items.slice(0, MAX_VISIBLE_TAGS)
+  const hiddenCount = Math.max(0, items.length - MAX_VISIBLE_TAGS)
+
+  return (
+    <ul className={styles.tagsList}>
+      {visibleItems.map((item) => {
+        const categoryClass = CATEGORY_CLASS_MAP[item.categoryId] ?? styles.categoryDefault
+
+        return (
+          <li
+            key={item.id}
+            className={[styles.tag, categoryClass].filter(Boolean).join(' ')}
+            title={item.name}
+          >
+            {item.name}
+          </li>
+        )
+      })}
+      {hiddenCount > 0 && (
+        <li
+          className={[styles.tag, styles.counterTag].join(' ')}
+          aria-label={`Ещё ${hiddenCount}`}
+        >
+          +{hiddenCount}
+        </li>
+      )}
+    </ul>
+  )
+}
+
+export function UserCardFull({
+  id,
+  name,
+  avatarUrl,
+  location,
+  teachSkills,
+  learnSubcategories,
+  likeCount = 0,
+  isLiked = false,
+  onLikeChange,
+  onDetailsClick,
+  className,
+}: UserCardFullProps) {
+  return (
+    <article className={[styles.card, className].filter(Boolean).join(' ')}>
+      <UserCardUI
+        id={id}
+        name={name}
+        avatarUrl={avatarUrl}
+        location={location}
+        variant="catalog"
+        likeCount={likeCount}
+        isLiked={isLiked}
+        onLikeChange={onLikeChange}
+        className={styles.header}
+      />
+
+      <div className={styles.skillsSections}>
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Может научить:</h3>
+          <SkillTagsList items={teachSkills} />
+        </section>
+
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Хочет научиться:</h3>
+          <SkillTagsList items={learnSubcategories} />
+        </section>
+      </div>
+
+      <Button
+        variant="primary"
+        className={styles.detailsButton}
+        onClick={() => onDetailsClick?.(id)}
+      >
+        Подробнее
+      </Button>
+    </article>
+  )
+}

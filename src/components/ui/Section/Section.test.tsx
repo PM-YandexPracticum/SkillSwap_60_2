@@ -18,10 +18,7 @@ describe('Section', () => {
     const handleAction = vi.fn()
 
     render(
-      <Section
-        title="Новое"
-        action={{ label: 'Смотреть все', onClick: handleAction }}
-      >
+      <Section title="Новое" action={{ label: 'Смотреть все', onClick: handleAction }}>
         <div>Карточки</div>
       </Section>,
     )

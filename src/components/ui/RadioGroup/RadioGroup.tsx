@@ -42,11 +42,7 @@ export function RadioGroup<T extends string>({
 
   return (
     <fieldset className={styles.group}>
-      <legend
-        className={
-          legendMode === 'visible' ? styles.legend : styles.legendSpacer
-        }
-      >
+      <legend className={legendMode === 'visible' ? styles.legend : styles.legendSpacer}>
         {legend}
       </legend>
 
