@@ -6,6 +6,7 @@ import avatar4 from '@/shared/assets/images/aboutPage/andrey_pletnev.jpg';
 import avatar5 from '@/shared/assets/images/aboutPage/smirnova_mariia.jpg';
 import avatar6 from '@/shared/assets/images/aboutPage/sokolova_arina.jpg';
 import avatar7 from '@/shared/assets/images/aboutPage/demchenko_kseniya.jpg';
+import avatar8 from '@/shared/assets/images/aboutPage/anastasiya_lavrinovich.jpg';
 
 export const teamMembersMock: TeamMember[] = [
   {
@@ -60,8 +61,16 @@ export const teamMembersMock: TeamMember[] = [
     id: 7,
     name: 'Демченко Ксения',
     role: 'Разработчик',
-    about: 'По основной профессии экономист. После окончания бакалавриата и магистратуры решила уйти в айти. В проекте нравится работать с вёрсткой и данными.',
+    about: 'По основной профессии экономист. После окончания бакалавриата и магистратуры решила уйти в айти. На данный момент больше 5 лет работаю в компании Webis Group на позиции фулл-стек разработчика. Прохожу курс для расширения своих навыков. В проекте нравится работать с вёрсткой и компонентами.',
     avatar: avatar7,
     githubUrl: 'https://github.com/Kserofiya',
+  },
+  {
+    id: 8,
+    name: 'Лавринович Анастасия',
+    role: 'Разработчик',
+    about: 'Заканчиваю бакалавриат по специальности «Математик-программист». Увлеклась фронтенд-разработкой и решила углубиться в неё, чтобы в дальнейшем развиваться в этом направлении. В проекте отвечаю за реализацию поставленных задач и компонентов интерфейса.',
+    avatar: avatar8,
+    githubUrl: 'https://github.com/bublick-mex',
   },
 ];
