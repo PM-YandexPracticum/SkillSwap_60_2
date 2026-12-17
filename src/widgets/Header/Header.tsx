@@ -8,6 +8,7 @@ import { SearchInput } from '@/components/ui/searchInput/searchInput'
 import { HeaderAccount } from '@/components/ui/HeaderAccount'
 import type { User } from '@/shared/types'
 import { SkillsDirectory } from '../SkillsDirectory/ui/SkillsDirectory'
+import { ROUTES } from '@/shared/lib/constants'
 
 import chevronDown from '@/shared/assets/icons/chevron-down.svg'
 import chevronUp from '@/shared/assets/icons/chevron-up.svg'
@@ -23,9 +24,10 @@ interface HeaderProps {
   currentUser: User | null
   onLogout?: () => void
   onLogin?: () => void
+  onSearch?: (query: string) => void
 }
 
-export const Header = ({ currentUser, onLogout, onLogin }: HeaderProps) => {
+export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps) => {
   const [isSkillsOpen, setIsSkillsOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -63,7 +65,7 @@ export const Header = ({ currentUser, onLogout, onLogin }: HeaderProps) => {
             {isSkillsOpen && (
               <div className={styles.skillDropdown}>
                 <SkillsDropdown onClose={handleCloseSkills}>
-                  <SkillsDirectory />
+                  <SkillsDirectory variant="dropdown"/>
                 </SkillsDropdown>
               </div>
             )}
@@ -74,7 +76,7 @@ export const Header = ({ currentUser, onLogout, onLogin }: HeaderProps) => {
           <SearchInput
             value={searchQuery}
             onChange={setSearchQuery}
-            onSearch={(q) => console.log(q)}
+            onSearch={onSearch}
           />
         </div>
 
@@ -115,16 +117,18 @@ export const Header = ({ currentUser, onLogout, onLogin }: HeaderProps) => {
               <HeaderAccount
                 name={currentUser.name}
                 avatarUrl={currentUser.avatarUrl}
-                profileUrl={`/users/${currentUser.id}`}
+                profileUrl={ROUTES.PROFILE}
                 onLogout={() => onLogout?.()}
               />
             </>
           ) : (
             <>
-              <Button className={styles.loginBtn} onClick={onLogin}>
+              <Button className={styles.loginBtn} onClick={onLogin ?? (() => navigate(ROUTES.LOGIN))}>
                 Войти
               </Button>
-              <Button className={styles.registerBtn}>Зарегистрироваться</Button>
+              <Button className={styles.registerBtn} onClick={() => navigate(ROUTES.REGISTER)}>
+                Зарегистрироваться
+              </Button>
             </>
           )}
         </div>
