@@ -3,10 +3,10 @@ export const ROUTES = {
   SKILL: '/skill/:id',
   PROFILE: '/profile',
   FAVORITES: '/favorites',
-  ABOUT: '/about',
   CREATE: '/create',
   LOGIN: '/login',
   REGISTER: '/register',
+  SERVER_ERROR: '/500',
 } as const
 
 export const SKILL_CATEGORIES = [
