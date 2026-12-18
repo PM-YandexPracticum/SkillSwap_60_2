@@ -11,7 +11,7 @@ li {
 }
 
 .footerInfo { 
-    margin-right: 189px;
+    margin-right: 130px;
     display: flex;
     flex-direction: column;
     gap: 116px;
