@@ -1,0 +1,20 @@
+.Sidebar {
+    max-width: 324px;
+    min-height: 752px;
+    background-color: #fff;
+    border-radius: 24px;
+    padding: 40px;
+}
+
+.SidebarContent {
+    min-height: 272px;
+    display: flex;
+   justify-content: center;
+}
+
+.SidebarList {
+    display: flex;
+    gap: 8px;
+    flex-direction: column;
+    width: 100%;
+}
