@@ -20,7 +20,7 @@ li {
 .footerDetails { 
     display: flex;
     flex-grow: 1;
-    justify-content: space-around;
+    gap: 24px;
     align-items: center;
 }
 
@@ -28,6 +28,8 @@ li {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 324px;
+    flex-wrap: wrap;
 }
 
 .footerDetails .FooterList .FooterItems .FooterNav { 
@@ -36,6 +38,7 @@ li {
         line-height: 24px;
         letter-spacing: 2%;
         font-weight: 400;
+        transition: color 0.6s ease-in-out;
 }
 
 .SkillSwap { 
@@ -45,3 +48,23 @@ li {
     font-size: 12px;
     font-weight: 400;
 }
+
+
+/* hover and focus-visible */
+
+
+.footerDetails .FooterList .FooterItems .FooterNav:hover { 
+    color: #0c100785;
+    transition: color 0.3s ease-in-out;
+}
+
+.footerDetails .FooterList .FooterItems .FooterNav:focus { 
+    outline: none;
+}   
+
+.footerDetails .FooterList .FooterItems .FooterNav:focus-visible { 
+    outline: 1px solid #253017;
+}
+
+
+
