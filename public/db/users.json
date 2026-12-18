@@ -8,7 +8,7 @@
     "gender": "male",
     "avatarUrl": "/avatars/ivan.jpg",
     "aboutMe": "Привет! Люблю ритм, кофе по утрам и людей, которые не боятся пробовать новое.",
-    "learningSubcategoryIds": [ "video-editing"],
+    "learningSubcategoryIds": ["video-editing"],
     "createdAt": "2025-01-10T09:00:00.000Z"
   },
   {
@@ -20,7 +20,7 @@
     "gender": "female",
     "avatarUrl": "/avatars/anna.jpg",
     "aboutMe": "Люблю плёночную фотографию и свет. Помогу увидеть кадр там, где другие проходят мимо.",
-    "learningSubcategoryIds": ["personal-development","spanish","decor-and-diy"],
+    "learningSubcategoryIds": ["personal-development", "spanish", "decor-and-diy"],
     "createdAt": "2024-03-22T12:15:00.000Z"
   },
   {
@@ -32,7 +32,7 @@
     "gender": "male",
     "avatarUrl": null,
     "aboutMe": "Заядлый книголюб и начинающий писатель. Расскажу, как преодолеть страх чистого листа, выстроить структуру романа и создать живых персонажей.",
-    "learningSubcategoryIds": ["english","cognitive-techniques"],
+    "learningSubcategoryIds": ["english", "cognitive-techniques"],
     "createdAt": "2026-02-14T18:45:00.000Z"
   },
   {
@@ -44,7 +44,7 @@
     "gender": "female",
     "avatarUrl": "/avatars/aleksandrina.jpg",
     "aboutMe": "15 лет управляю командами. Расскажу, как выстраивать процессы и находить баланс между работой и жизнью.",
-    "learningSubcategoryIds": ["cooking","work-life-balance"],
+    "learningSubcategoryIds": ["cooking", "work-life-balance"],
     "createdAt": "2026-08-01T08:30:00.000Z"
   },
   {
@@ -80,7 +80,7 @@
     "gender": "female",
     "avatarUrl": "/avatars/maria.jpg",
     "aboutMe": "Йога и медитация — мой способ держать баланс. Научу дышать, расслабляться и слышать себя.",
-    "learningSubcategoryIds": ["nutrition-and-healthy-living","french"],
+    "learningSubcategoryIds": ["nutrition-and-healthy-living", "french"],
     "createdAt": "2026-04-02T16:00:00.000Z"
   },
   {
@@ -104,7 +104,7 @@
     "gender": "female",
     "avatarUrl": "/avatars/elizaveta.jpg",
     "aboutMe": "Серфингистка и любительница океана. Расскажу, как питаться сбалансированно и восстанавливаться после тренировок.",
-    "learningSubcategoryIds": [ "art-therapy"],
+    "learningSubcategoryIds": ["art-therapy"],
     "createdAt": "2024-09-30T20:05:00.000Z"
   },
   {
