@@ -22,14 +22,29 @@
   display: flex;
 }
 
+.prevButton,
 .nextButton {
   position: absolute;
   width: 32px;
   height: 32px;
   top: 50%;
-  right: 20px;
   z-index: 2;
   background-color: #e4e8df;
+}
+
+.prevButton {
+  left: 20px;
+}
+
+.nextButton {
+  right: 20px;
+}
+
+.prevButton:disabled,
+.nextButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .emptyState {
