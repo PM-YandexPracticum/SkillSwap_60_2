@@ -1,5 +1,5 @@
 .aboutPage {
-  background-color: var(--color-bg-secondary);
+  background-color: var(--color-page-bg);
   padding-top: 30px;
   padding-bottom: 60px;
   font-family: Roboto, sans-serif;
@@ -9,12 +9,12 @@
 .aboutPageContainer {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0px 35px;
+  padding: 0 35px;
 }
 
 .aboutPageTitle {
   margin-bottom: 30px;
-  font-family: "Jost", sans-serif;
+  font-family: Jost, sans-serif;
   font-size: 32px;
   line-height: 40px;
   font-weight: 500;
