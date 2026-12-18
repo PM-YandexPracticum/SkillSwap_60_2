@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import styles from './AboutPage.module.css'
 import { teamMembersMock } from '@/entities/teamMember'
 import { Header } from '@/widgets/Header/Header'
+import { Footer } from '@/widgets/Footer'
 import githubLogo from '@/shared/assets/images/aboutPage/about_page_github_logo.png'
 import { getAuthUser, clearAuthUser } from '@/features/auth/model/authUtils'
 import { fetchUserById } from '@/entities/user'
@@ -68,6 +69,7 @@ export default function AboutPage() {
           </div>
         </div>
       </main>
+      <Footer/>
     </>
   );
 }
