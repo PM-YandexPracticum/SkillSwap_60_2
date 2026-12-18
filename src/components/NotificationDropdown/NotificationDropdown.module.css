@@ -1,0 +1,72 @@
+.dropdown {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 516px;
+  max-width: 100%;
+  max-height: min(640px, 80vh);
+  padding: 40px;
+  overflow: auto;
+  border: 1px solid #b2b9a9;
+  border-radius: 12px;
+  background-color: #fff;
+  color: #253017;
+  font: 400 16px / 24px Roboto, var(--font-sans, sans-serif), sans-serif;
+}
+
+.section,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.heading h2 {
+  margin: 0;
+  font: 500 20px / 28px Jost, var(--font-sans, sans-serif), sans-serif;
+}
+
+.control {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #508826;
+  font: inherit;
+  cursor: pointer;
+}
+
+.control:hover {
+  text-decoration: underline;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-focus, #6f9e3b);
+  outline-offset: 3px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  margin: 0;
+  color: #69735d;
+}
+
+@media (width <= 560px) {
+  .dropdown {
+    padding: 16px;
+  }
+}

@@ -4,12 +4,8 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  width: 556px;
-  height: 692px;
-  padding: 60px;
+  width: 100%;
   box-sizing: border-box;
-  background-color: var(--color-bg);
-  border-radius: var(--radius-lg);
 }
 
 .image {

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import styles from './AvatarPicker.module.css'
-import defaultavatar from '@/shared/assets/images/default-avatar.svg';
+import defaultavatar from '@/shared/assets/images/default-avatar.svg'
 
 interface AvatarPickerProps {
   image?: string
@@ -26,11 +26,7 @@ export const AvatarPicker = ({ image, onChange }: AvatarPickerProps) => {
   return (
     <div className={styles.container}>
       {/* Аватар (заглушка или картинка) */}
-      <img
-        src={image || defaultavatar}
-        alt="Аватар"
-        className={styles.avatar}
-      />
+      <img src={image || defaultavatar} alt="Аватар" className={styles.avatar} />
 
       {/* Кнопка добавления */}
       <button

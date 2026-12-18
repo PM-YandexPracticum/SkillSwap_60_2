@@ -1,0 +1,97 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  padding: 20px;
+  border-radius: 12px;
+  background-color: #fff;
+  color: #253017;
+}
+
+.header {
+  width: 100%;
+}
+
+.skillsSections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #253017;
+}
+
+.tagsList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #253017;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.categoryBusiness {
+  background-color: #EEE7F7;
+}
+
+.categoryArt {
+  background-color: #F7E7F2;
+}
+
+.categoryLanguages {
+  background-color: #EBE5C5;
+}
+
+.categoryEducation {
+  background-color: #E7F2F6;
+}
+
+.categoryHome {
+  background-color: #F7EBE5;
+}
+
+.categoryHealth {
+  background-color: #E9F7E7;
+}
+
+.categoryDefault {
+  background-color: #E8ECF7;
+}
+
+.counterTag {
+  flex-shrink: 0;
+  background-color: #E8ECF7;
+}
+
+.detailsButton {
+  width: 100%;
+  margin-top: auto;
+}

@@ -19,7 +19,7 @@
   width: 16px;
   height: 16px;
   border-radius: 100%;
-  background-color: #ABD27A;
+  background-color: #abd27a;
   color: white;
   display: flex;
   align-items: center;
@@ -30,7 +30,7 @@
 }
 
 .addButton:hover {
-  background-color: #ABD27A;
+  background-color: #abd27a;
 }
 
 /* мой косячек */

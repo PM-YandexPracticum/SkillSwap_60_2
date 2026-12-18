@@ -1,0 +1,5 @@
+.flow {
+  display: grid;
+  gap: var(--space-lg);
+  width: 100%;
+}
