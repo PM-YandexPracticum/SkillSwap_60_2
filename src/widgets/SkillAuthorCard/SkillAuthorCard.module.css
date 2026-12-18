@@ -1,10 +1,12 @@
 .card {
+  font-family: Roboto, Arial, Helvetica, sans-serif;
+  font-weight: 400;
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
   max-width: 324px;
-  max-height: 444px;
+  height: 444px;
   padding: 24px;
   border-radius: 12px;
   background: #fff;
@@ -18,7 +20,7 @@
 
 .about {
   margin: 0;
-  font-family: 'Open Sans', sans-serif;
+  font-weight: 400;
   font-size: 15px;
   line-height: 22px;
   color: #2b2b2b;
@@ -32,7 +34,6 @@
 
 .sectionTitle {
   margin: 0;
-  font-family: 'Open Sans', sans-serif;
   font-size: 17px;
   font-weight: 600;
   line-height: 22px;
@@ -48,27 +49,23 @@
   list-style: none;
 }
 
-/* «Может научить» — бежевые (как на макете) */
 .tagTeach {
   display: inline-flex;
   align-items: center;
   padding: 8px 14px;
   border-radius: 999px;
   background: #f3ebd3;
-  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   line-height: 16px;
   color: #2b2b2b;
 }
 
-/* «Хочет научиться» — базовый + цвет по категории */
 .tagLearn {
   display: inline-flex;
   align-items: center;
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--color-bg-secondary);
-  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   line-height: 16px;
   color: #2b2b2b;
@@ -81,34 +78,31 @@
   padding: 8px 14px;
   border-radius: 999px;
   background: #eef0f3;
-  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   line-height: 16px;
   color: #2b2b2b;
 }
 
 .tagLearn[data-category='business'] {
-  background: #EEE7F7;
+  background: #eee7f7;
 }
 
 .tagLearn[data-category='art'] {
-  background: #F7E7F2;
+  background: #f7e7f2;
 }
 
 .tagLearn[data-category='languages'] {
-  background: #EBE5C5;
+  background: #ebe5c5;
 }
 
 .tagLearn[data-category='education'] {
-  background: #E7F2F6;
+  background: #e7f2f6;
 }
 
 .tagLearn[data-category='home'] {
-  background: #F7EBE5;
+  background: #f7ebe5;
 }
 
 .tagLearn[data-category='health'] {
-  background: #E9F7E7;
+  background: #e9f7e7;
 }
-
-
