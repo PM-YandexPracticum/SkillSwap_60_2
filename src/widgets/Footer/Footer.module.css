@@ -26,10 +26,9 @@ li {
 
 .footerDetails .FooterList  { 
     display: flex;
-    flex-direction: column;
+    flex-flow: column wrap;
     gap: 12px;
     min-width: 324px;
-    flex-wrap: wrap;
 }
 
 .footerDetails .FooterList .FooterItems .FooterNav { 
@@ -49,9 +48,7 @@ li {
     font-weight: 400;
 }
 
-
 /* hover and focus-visible */
-
 
 .footerDetails .FooterList .FooterItems .FooterNav:hover { 
     color: #0c100785;
