@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeTag, toSkillAuthorCardProps } from './SkillAuthorCardUtils'
+import { normalizeTag, toSkillAuthorCardProps } from '../lib/skillAuthorCardUtils'
 import type { User } from '@/shared/types'
 import type { Skill } from '@/entities/skill/model/types'
 
