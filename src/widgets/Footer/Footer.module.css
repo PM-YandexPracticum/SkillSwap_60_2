@@ -1,0 +1,67 @@
+li { 
+    list-style: none;
+}
+
+.footer { 
+    display: flex;
+    padding: 32px  36px;
+    min-height: 232px;
+    width: 100%;
+    background-color: #fff;
+}
+
+.footerInfo { 
+    margin-right: 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 116px;
+}
+
+.footerDetails { 
+    display: flex;
+    flex-grow: 1;
+    gap: 24px;
+    align-items: center;
+}
+
+.footerDetails .FooterList  { 
+    display: flex;
+    flex-flow: column wrap;
+    gap: 12px;
+    min-width: 324px;
+}
+
+.footerDetails .FooterList .FooterItems .FooterNav { 
+        color: #253017;
+        font-size: 16px;
+        line-height: 24px;
+        letter-spacing: 2%;
+        font-weight: 400;
+        transition: color 0.6s ease-in-out;
+}
+
+.SkillSwap { 
+    color: #69735D;
+    letter-spacing: 2%;
+    line-height: 16px;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* hover and focus-visible */
+
+.footerDetails .FooterList .FooterItems .FooterNav:hover { 
+    color: #0c100785;
+    transition: color 0.3s ease-in-out;
+}
+
+.footerDetails .FooterList .FooterItems .FooterNav:focus { 
+    outline: none;
+}   
+
+.footerDetails .FooterList .FooterItems .FooterNav:focus-visible { 
+    outline: 1px solid #253017;
+}
+
+
+
