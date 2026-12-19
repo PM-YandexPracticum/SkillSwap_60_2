@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ImageGallery } from '@/widgets/ImageGallery/ImageGallery'
 import { FavoriteLike } from '@/components/ui/favorite-like'
 import { IconButton } from '@/components/ui/iconbutton/IconButton'
@@ -17,6 +18,7 @@ interface SkillDetailsProps {
   onShare?: () => void
   onMenu?: () => void
   as?: 'h1' | 'h2'
+  actionButton?: ReactNode
 }
 
 export const SkillDetails = ({
@@ -31,6 +33,7 @@ export const SkillDetails = ({
   onShare,
   onMenu,
   as: TitleTag = 'h2',
+  actionButton,
 }: SkillDetailsProps) => {
   const hasImages = images.length > 0
 
@@ -42,6 +45,7 @@ export const SkillDetails = ({
           {category} / {subcategory}
         </p>
         <p className={styles.description}>{description}</p>
+        {actionButton && <div className={styles.actionButton}>{actionButton}</div>}
       </div>
 
       <div className={styles.galleryWrapper}>
