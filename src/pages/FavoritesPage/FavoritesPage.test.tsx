@@ -24,7 +24,13 @@ vi.mock('@/widgets/Footer', () => ({
 }))
 
 vi.mock('@/widgets/FiltersPanel', () => ({
-  FiltersPanel: () => <div data-testid="filters">FiltersPanel</div>,
+  FiltersPanel: ({ onGenderChange }: { onGenderChange: (v: string) => void }) => (
+    <div data-testid="filters">
+      <button type="button" onClick={() => onGenderChange('male')}>
+        Выбрать мужской пол
+      </button>
+    </div>
+  ),
 }))
 
 describe('FavoritesPage', () => {
@@ -70,5 +76,19 @@ describe('FavoritesPage', () => {
     )
 
     expect(screen.getByText('Виктория')).toBeInTheDocument()
+  })
+
+  it('показывает заглушку «Ничего не найдено» и кнопку сброса, если фильтры отсекли все карточки', () => {
+    render(
+      <MemoryRouter>
+        <FavoritesPage />
+      </MemoryRouter>
+    )
+
+    // Фильтр по полу сейчас отсекает всё, т.к. в UserCardFullProps нет gender.
+    fireEvent.click(screen.getByRole('button', { name: /выбрать мужской пол/i }))
+
+    expect(screen.getByText(/ничего не найдено по выбранным фильтрам/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /сбросить фильтры/i })).toBeInTheDocument()
   })
 })

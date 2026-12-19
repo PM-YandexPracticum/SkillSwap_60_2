@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from '@/widgets/Header/Header'
 import { Footer } from '@/widgets/Footer'
 import Button from '@/components/ui/Button'
 import { FiltersPanel } from '@/widgets/FiltersPanel'
+import { ActiveFiltersList, type ActiveFilter } from '@/components/ui/ActiveFiltersList'
 import { Section } from '@/components/ui/Section'
 import { UserCardFull } from '@/components/UserCardFull'
 import { getAuthUser, clearAuthUser } from '@/features/auth/model/authUtils'
@@ -22,6 +23,17 @@ import styles from './FavoritesPage.module.css'
 export interface FavoritesPageProps {
   /** Список избранных карточек. Если не передан — используется мок. */
   favorites?: readonly UserCardFullProps[]
+}
+
+// Дублирует подписи из SkillTypeRadio/GenderRadio, т.к. их OPTIONS не экспортируются
+const SKILL_TYPE_LABELS: Record<Exclude<SkillTypeRadioValue, 'all'>, string> = {
+  teach: 'Могу научить',
+  learn: 'Хочу научиться',
+}
+
+const GENDER_LABELS: Record<Exclude<GenderRadioValue, 'all'>, string> = {
+  male: 'Мужской',
+  female: 'Женский',
 }
 
 export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPageProps = {}) {
@@ -71,7 +83,79 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
     setSelectedCityIds([])
   }
 
-  const filteredFavorites = favorites
+  const activeFilters = useMemo<ActiveFilter[]>(() => {
+    const list: ActiveFilter[] = []
+
+    if (skillType !== 'all') {
+      list.push({ id: 'skillType', label: SKILL_TYPE_LABELS[skillType] })
+    }
+
+    selectedSkillIds.forEach((id) => {
+      const skill = subcategories.find((item) => item.id === id)
+      if (skill) {
+        list.push({ id: `skill:${id}`, label: skill.name })
+      }
+    })
+
+    if (gender !== 'all') {
+      list.push({ id: 'gender', label: GENDER_LABELS[gender] })
+    }
+
+    selectedCityIds.forEach((id) => {
+      const city = cities.find((item) => item.id === id)
+      if (city) {
+        list.push({ id: `city:${id}`, label: city.name })
+      }
+    })
+
+    return list
+  }, [skillType, selectedSkillIds, gender, selectedCityIds])
+
+  const handleDeleteActiveFilter = (id: ActiveFilter['id']) => {
+    if (id === 'skillType') {
+      setSkillType('all')
+      return
+    }
+    if (id === 'gender') {
+      setGender('all')
+      return
+    }
+    if (id.startsWith('skill:')) {
+      const skillId = id.slice('skill:'.length)
+      setSelectedSkillIds((prev) => prev.filter((item) => item !== skillId))
+      return
+    }
+    if (id.startsWith('city:')) {
+      const cityId = id.slice('city:'.length)
+      setSelectedCityIds((prev) => prev.filter((item) => item !== cityId))
+    }
+  }
+
+  const filteredFavorites = useMemo(() => {
+    return favorites.filter((card) => {
+      const matchesSkillType =
+        skillType === 'all' ||
+        (skillType === 'teach' && card.teachSkills.length > 0) ||
+        (skillType === 'learn' && card.learnSubcategories.length > 0)
+
+      const allCardSkills = [...card.teachSkills, ...card.learnSubcategories]
+      const matchesSkills =
+        selectedSkillIds.length === 0 ||
+        selectedSkillIds.every((id) => allCardSkills.some((s) => s.id === id))
+
+      const matchesCity =
+        selectedCityIds.length === 0 ||
+        selectedCityIds.some((cityId) => {
+          const city = cities.find((c) => c.id === cityId)
+          return city ? card.location?.includes(city.name) : false
+        })
+
+      // gender пока нет в UserCardFullProps — если поля не будет, фильтр не сужает
+      const matchesGender = gender === 'all'
+
+      return matchesSkillType && matchesSkills && matchesCity && matchesGender
+    })
+  }, [favorites, skillType, selectedSkillIds, gender, selectedCityIds])
 
   return (
     <>
@@ -98,7 +182,38 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
             <div className={styles.mainContent}>
               <h1 className={styles.visuallyHidden}>Избранное</h1>
 
-              {filteredFavorites.length > 0 ? (
+              {activeFilters.length > 0 && (
+                <div className={styles.activeFiltersList}>
+                  <ActiveFiltersList
+                    filters={activeFilters}
+                    onDelete={handleDeleteActiveFilter}
+                  />
+                </div>
+              )}
+
+              {favorites.length === 0 ? (
+                <div className={styles.emptyState}>
+                  <p className={styles.emptyText}>В избранном пока ничего нет</p>
+                  <Button
+                    type="button"
+                    className={styles.catalogButton}
+                    onClick={() => navigate(ROUTES.HOME)}
+                  >
+                    Вернуться в каталог
+                  </Button>
+                </div>
+              ) : filteredFavorites.length === 0 ? (
+                <div className={styles.emptyState}>
+                  <p className={styles.emptyText}>Ничего не найдено по выбранным фильтрам</p>
+                  <Button
+                    type="button"
+                    className={styles.catalogButton}
+                    onClick={handleResetFilters}
+                  >
+                    Сбросить фильтры
+                  </Button>
+                </div>
+              ) : (
                 <Section title="Избранное">
                   <div className={styles.cardsGrid}>
                     {filteredFavorites.map((card) => (
@@ -110,17 +225,6 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
                     ))}
                   </div>
                 </Section>
-              ) : (
-                <div className={styles.emptyState}>
-                  <p className={styles.emptyText}>В избранном пока ничего нет</p>
-                  <Button
-                    type="button"
-                    className={styles.catalogButton}
-                    onClick={() => navigate(ROUTES.HOME)}
-                  >
-                    Вернуться в каталог
-                  </Button>
-                </div>
               )}
             </div>
           </div>
