@@ -1,14 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit'
+import authReducer from './slices/authSlice/authSlice'
 import usersReducer from './slices/usersSlice/usersSlice'
 // Импортируй свои slice'ы здесь по мере их создания:
 // import skillsReducer from '@/entities/skill/model/skillsSlice'
-// import authReducer from '@/features/auth/model/authSlice'
 
 export const store = configureStore({
   reducer: {
     users: usersReducer,
     // skills: skillsReducer,
-    // auth: authReducer,
+    auth: authReducer,
   },
 })
 
