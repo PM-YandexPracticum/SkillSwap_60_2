@@ -11,6 +11,7 @@ const CreateSkillPage = lazy(() => import('@/pages/CreateSkillPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
+const ErrorServerPage = lazy(() => import('@/pages/ErrorServerPage'))
 
 export function AppRouter() {
   return (
@@ -27,6 +28,7 @@ export function AppRouter() {
           <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
           <Route path={ROUTES.CREATE} element={<CreateSkillPage />} />
 
+          <Route path={ROUTES.SERVER_ERROR} element={<ErrorServerPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

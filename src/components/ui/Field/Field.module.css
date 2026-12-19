@@ -40,6 +40,15 @@
   display: flex;
 }
 
+.container textarea + .icon {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.container span.icon:has(> img:only-child) {
+  pointer-events: none;
+}
+
 textarea.control {
   min-height: 96px;
   resize: vertical;
