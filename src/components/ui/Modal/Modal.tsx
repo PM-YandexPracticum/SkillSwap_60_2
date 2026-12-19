@@ -6,13 +6,17 @@ import styles from './Modal.module.css'
 
 export interface ModalProps {
   onClose: () => void
+  className?: string
+  overlayClassName?: string
   title?: string
   subtitle?: string
   children?: ReactNode
   footer?: ReactNode
 }
 
-export const Modal = ({ onClose, title, subtitle, children, footer }: ModalProps) => {
+export const Modal = (props: ModalProps) => {
+  const { onClose, title, subtitle, children, footer, className, overlayClassName } = props
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -32,8 +36,14 @@ export const Modal = ({ onClose, title, subtitle, children, footer }: ModalProps
   }, [onClose])
 
   return createPortal(
-    <ModalOverlay onClose={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+    <ModalOverlay onClose={onClose} className={overlayClassName}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={[styles.modal, className].filter(Boolean).join(' ')}
+        onClick={(e) => e.stopPropagation()}
+      >
         {(title || subtitle) && (
           <div className={styles.header}>
             {title && <h2 className={styles.title}>{title}</h2>}
