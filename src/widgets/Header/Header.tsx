@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
 import { SkillsDropdown } from '@/components/SkillsDropdown/SkillsDropdown'
 import { IconButton } from '@/components/ui/iconbutton'
 import { SearchInput } from '@/components/ui/searchInput/searchInput'
-import { HeaderAccount } from '@/components/ui/HeaderAccount'
-import type { User } from '@/shared/types'
+import { HeaderAccount, type HeaderAccountProps } from '@/components/ui/HeaderAccount'
 import { SkillsDirectory } from '../SkillsDirectory/ui/SkillsDirectory'
 import { ROUTES } from '@/shared/lib/constants'
 
@@ -21,7 +20,7 @@ import likeActive from '@/shared/assets/icons/likeActive.svg'
 import styles from './Header.module.css'
 
 interface HeaderProps {
-  currentUser: User | null
+  currentUser: Pick<HeaderAccountProps, 'name' | 'avatarUrl'> | null
   onLogout?: () => void
   onLogin?: () => void
   onSearch?: (query: string) => void
@@ -34,7 +33,8 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
 
   const location = useLocation()
   const navigate = useNavigate()
-  const isFavoritesPage = location.pathname === '/favorites'
+  const isFavoritesPage = location.pathname === ROUTES.FAVORITES
+  const openAuth = (path: string) => navigate(path, { state: { from: location } })
 
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
   const handleCloseSkills = () => setIsSkillsOpen(false)
@@ -45,9 +45,9 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
         <Logo />
 
         <nav className={styles.nav}>
-          <a href="/about" className={styles.navLink}>
+          <Link to={ROUTES.ABOUT} className={styles.navLink}>
             О проекте
-          </a>
+          </Link>
 
           <div className={styles.buttonSkills}>
             <button
@@ -111,7 +111,7 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
                 variant="ghost"
                 size="medium"
                 active={isFavoritesPage}
-                onClick={() => navigate('/favorites')}
+                onClick={() => navigate(ROUTES.FAVORITES)}
               />
 
               <HeaderAccount
@@ -123,10 +123,10 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
             </>
           ) : (
             <>
-              <Button className={styles.loginBtn} onClick={onLogin ?? (() => navigate(ROUTES.LOGIN))}>
+              <Button className={styles.loginBtn} onClick={onLogin ?? (() => openAuth(ROUTES.LOGIN))}>
                 Войти
               </Button>
-              <Button className={styles.registerBtn} onClick={() => navigate(ROUTES.REGISTER)}>
+              <Button className={styles.registerBtn} onClick={() => openAuth(ROUTES.REGISTER)}>
                 Зарегистрироваться
               </Button>
             </>

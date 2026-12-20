@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { CredentialsFields } from '@/widgets/CredentialsFields/CredentialsFields'
 import { Button } from '@/components/ui/Button'
 import styles from './RegisterCredentialsStep.module.css'
@@ -25,6 +25,8 @@ export const RegisterCredentialsStep = ({
   onNext,
   loginUrl = ROUTES.LOGIN,
 }: RegisterCredentialsStepProps) => {
+  const { state } = useLocation()
+
   return (
     <div className={styles.container}>
       <CredentialsFields
@@ -42,7 +44,7 @@ export const RegisterCredentialsStep = ({
         Далее
       </Button>
 
-      <Link to={loginUrl} className={styles.loginLink}>
+      <Link to={loginUrl} state={state} className={styles.loginLink}>
         Уже есть аккаунт? Войти
       </Link>
     </div>
