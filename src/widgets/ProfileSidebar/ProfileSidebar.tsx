@@ -5,16 +5,54 @@ import IdeaIcon from '../../shared/assets/icons/idea.svg';
 import UserIcon from '../../shared/assets/icons/user.svg';
 import styles from './ProfileSidebar.module.css';
 import {    ProfileNavItem  } from '../../components/ui/ProfileNavItem/ProfileNavItem';
+import {useLocation} from 'react-router-dom';
+
+const MENU_ITEMS = [ 
+        {
+            icon: RequestIcon,
+            label: 'Заявки',
+             path: '#'
+            },
+        {
+             icon: MessageIcon ,
+            label: 'Мои обмены',
+             path: '#'
+                },
+        {
+             icon: LikeIcon ,
+            label: 'Избранное', 
+            path: '/src/pages/FavoritesPage/index.tsx'
+                },
+        {
+             icon: IdeaIcon ,
+            label: 'Мои навыки',
+             path: '#'
+            },
+        {
+             icon: UserIcon ,
+            label: 'Личные данные', 
+            path: '#'
+        },
+    ]
+
 export const ProfileSidebar = () => { 
+    const location = useLocation();
+    function isActive(path: string) {
+         if (path === '/') return location.pathname === '/'
+         return location.pathname === path || location.pathname.startsWith(`${path}/`);
+    }
    return ( 
      <aside className={styles.Sidebar} aria-label="Боковое меню профиля">
             <div className={styles.SidebarContent}>
                 <ul className={styles.SidebarList}>
-                    <ProfileNavItem icon={<img src={RequestIcon} />} text={"Заявки"} to={"#"} isActive={false} aria-label="Заявки"/>
-                    <ProfileNavItem icon={<img src={MessageIcon} />} text={"Мои обмены"} to={"#"} isActive={false} aria-label="Мои обмены"/>
-                    <ProfileNavItem icon={<img src={LikeIcon} />} text={"Избранное"} to={"/src/pages/FavoritesPage/index.tsx"} isActive={false} aria-label="Избранное"/>
-                    <ProfileNavItem icon={<img src={IdeaIcon} />} text={"Мои навыки"} to={"#"} isActive={false} aria-label="Мои навыки"/>
-                    <ProfileNavItem icon={<img src={UserIcon} />} text={"Личные данные"} to={"#"} isActive={false} aria-label="Личные данные"/>
+                    {MENU_ITEMS.map((item) => (
+                        <ProfileNavItem 
+                        key={item.label} 
+                        icon={<img src={item.icon} alt="" />} 
+                        text={item.label} 
+                        to={item.path} 
+                        isActive={isActive(item.path)}  />
+                    ))}
                 </ul>
             </div>
     </aside>
