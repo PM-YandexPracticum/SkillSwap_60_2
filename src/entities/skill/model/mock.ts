@@ -1,12 +1,15 @@
-import {    ICard   } from '../model/types';
+import {    ICards, ICardDetails   } from '../model/types';
 import avatar1 from '../../../shared/assets/images/createSkillPage/Ilona.jpg';
 import avatar2 from '../../../shared/assets/images/createSkillPage/mihail.jpg';
 import avatar3 from '../../../shared/assets/images/createSkillPage/Marya.jpg';
 import avatar4 from '../../../shared/assets/images/createSkillPage/Viktoria.jpg';
 
+import photo1 from '../../../shared/assets/images/createSkillPage/skillDetails/photo1.jpg';
+import photo2 from '../../../shared/assets/images/createSkillPage/skillDetails/photo2.jpg';
+import photo3 from '../../../shared/assets/images/createSkillPage/skillDetails/photo3.jpg';
+import photo4 from '../../../shared/assets/images/createSkillPage/skillDetails/photo4.jpg';
 
-
-export const cardMembersMock: ICard[] = [
+export const cardsMembersMock: ICards[] = [
     {
         id: "s1",
         name: "Илона",
@@ -60,3 +63,19 @@ export const cardMembersMock: ICard[] = [
         ],
     },
 ]
+
+export const cardMockDetail: ICardDetails = 
+    {
+        title: "Игра на барабанах",
+         category: "Творчество и искусство",
+        subcategory: "Музыка и звук",
+        description: "Привет! Я играю на барабанах уже больше 10 лет — от репетиций в гараже до выступлений на сцене с живыми группами. Научу основам техники (и как не отбить себе пальцы), играть любимые ритмы и разбирать песни, импровизировать и звучать уверенно даже без паритуры",
+        images: [
+            photo1,
+            photo2,
+            photo3,
+            photo4,
+        ],
+         likesCount: 0,
+        isLiked: false,
+    }

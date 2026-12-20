@@ -1,2 +1,2 @@
-export type { ICard } from './model/types';
-export { cardMembersMock } from './model/mock';
+export type { ICard, ICardDetails } from './model/types';
+export { cardsMembersMock, cardMockDetail } from './model/mock';
