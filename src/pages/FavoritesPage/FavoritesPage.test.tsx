@@ -2,7 +2,6 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import FavoritesPage from './index'
-import * as authUtils from '@/features/auth/model/authUtils'
 import { favoriteCardsMock } from './mock'
 
 const mockNavigate = vi.fn()
@@ -15,8 +14,8 @@ vi.mock('react-router-dom', async () => {
   }
 })
 
-vi.mock('@/widgets/Header/Header', () => ({
-  Header: () => <div data-testid="header">Header</div>,
+vi.mock('@/widgets/Header/AppHeader', () => ({
+  AppHeader: () => <div data-testid="header">Header</div>,
 }))
 
 vi.mock('@/widgets/Footer', () => ({
@@ -36,7 +35,6 @@ vi.mock('@/widgets/FiltersPanel', () => ({
 describe('FavoritesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.spyOn(authUtils, 'getAuthUser').mockReturnValue(null)
   })
 
   it('рендерит хедер, фильтры, футер и карточки избранного', () => {

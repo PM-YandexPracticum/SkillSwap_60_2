@@ -1,19 +1,16 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Header } from '@/widgets/Header/Header'
+import { AppHeader } from '@/widgets/Header/AppHeader'
 import { Footer } from '@/widgets/Footer'
 import Button from '@/components/ui/Button'
 import { FiltersPanel } from '@/widgets/FiltersPanel'
 import { ActiveFiltersList, type ActiveFilter } from '@/components/ui/ActiveFiltersList'
 import { Section } from '@/components/ui/Section'
 import { UserCardFull } from '@/components/UserCardFull'
-import { getAuthUser, clearAuthUser } from '@/features/auth/model/authUtils'
-import { fetchUserById } from '@/entities/user'
 import { cities } from '@/entities/city'
 import { categories } from '@/entities/categories/model/categories'
 import { subcategories } from '@/entities/categories/model/subcategories'
 import { ROUTES } from '@/shared/lib/constants'
-import type { User } from '@/shared/types'
 import type { UserCardFullProps } from '@/components/UserCardFull/types'
 import type { GenderRadioValue } from '@/components/ui/GenderRadio'
 import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio'
@@ -37,7 +34,6 @@ const GENDER_LABELS: Record<Exclude<GenderRadioValue, 'all'>, string> = {
 }
 
 export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPageProps = {}) {
-  const [currentUser, setCurrentUser] = useState<User | null>(null)
   const navigate = useNavigate()
 
   const favorites = favoritesProp ?? favoriteCardsMock
@@ -46,23 +42,6 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([])
   const [gender, setGender] = useState<GenderRadioValue>('all')
   const [selectedCityIds, setSelectedCityIds] = useState<string[]>([])
-
-  useEffect(() => {
-    const authUser = getAuthUser()
-    if (!authUser) {
-      setCurrentUser(null)
-      return
-    }
-
-    fetchUserById(authUser.id)
-      .then((user) => setCurrentUser(user ?? null))
-      .catch(() => setCurrentUser(null))
-  }, [])
-
-  const handleLogout = () => {
-    clearAuthUser()
-    setCurrentUser(null)
-  }
 
   const handleToggleSkill = (id: string) => {
     setSelectedSkillIds((prev) =>
@@ -159,7 +138,7 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
 
   return (
     <>
-      <Header currentUser={currentUser} onLogout={handleLogout} />
+      <AppHeader />
       <main className={styles.favoritesPage}>
         <div className={styles.container}>
           <div className={styles.favoritesPageWrapper}>
