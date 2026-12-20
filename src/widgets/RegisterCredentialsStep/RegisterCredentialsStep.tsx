@@ -31,8 +31,11 @@ export const RegisterCredentialsStep = ({
 }: RegisterCredentialsStepProps) => {
   const [localEmailError, setLocalEmailError] = useState<string>()
   const [localPasswordError, setLocalPasswordError] = useState<string>()
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleNext = async () => {
+    if (isSubmitting) return
+
     let hasError = false
 
     if (!EMAIL_RE.test(email.trim())) {
@@ -51,7 +54,12 @@ export const RegisterCredentialsStep = ({
 
     if (hasError) return
 
-    await onNext()
+    setIsSubmitting(true)
+    try {
+      await onNext()
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -60,10 +68,12 @@ export const RegisterCredentialsStep = ({
         email={email}
         password={password}
         onEmailChange={(value) => {
+          if (isSubmitting) return
           onEmailChange(value)
           setLocalEmailError(undefined)
         }}
         onPasswordChange={(value) => {
+          if (isSubmitting) return
           onPasswordChange(value)
           setLocalPasswordError(undefined)
         }}
@@ -71,10 +81,16 @@ export const RegisterCredentialsStep = ({
         passwordError={passwordError ?? localPasswordError}
         passwordPlaceholder="Придумайте надёжный пароль"
         passwordHint="Пароль должен содержать не менее 8 знаков"
+        disabled={isSubmitting}
       />
 
-      <Button variant="primary" size="form" onClick={handleNext}>
-        Далее
+      <Button
+        variant="primary"
+        size="form"
+        onClick={handleNext}
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? 'Проверка…' : 'Далее'}
       </Button>
 
       <Link to={loginUrl} className={styles.loginLink}>

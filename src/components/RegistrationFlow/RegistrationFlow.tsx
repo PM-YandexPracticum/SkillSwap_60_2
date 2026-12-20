@@ -98,8 +98,13 @@ export function RegistrationFlow({
     setEmailError(undefined)
     setPasswordError(undefined)
 
-    if (await isEmailTaken(email)) {
-      setEmailError('Email уже используется')
+    try {
+      if (await isEmailTaken(email)) {
+        setEmailError('Email уже используется')
+        return
+      }
+    } catch {
+      setEmailError('Не удалось проверить email. Попробуйте ещё раз.')
       return
     }
 
@@ -118,7 +123,7 @@ export function RegistrationFlow({
   }
 
   async function handleConfirm() {
-    const result = await dispatch(
+    await dispatch(
       registerUser({
         email,
         password,
@@ -141,8 +146,8 @@ export function RegistrationFlow({
 
     await onComplete?.()
 
-    if (from?.startsWith('/skill/')) {
-      navigate(`/skill/${result.skill.id}`)
+    if (from && from.startsWith('/skill/')) {
+      navigate(from)
     } else {
       navigate(ROUTES.HOME)
     }
