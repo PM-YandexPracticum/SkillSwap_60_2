@@ -21,7 +21,7 @@ const MENU_ITEMS = [
         {
              icon: LikeIcon ,
             label: 'Избранное', 
-            path: '/src/pages/FavoritesPage/index.tsx'
+            path: '/favorites'
                 },
         {
              icon: IdeaIcon ,
@@ -31,7 +31,7 @@ const MENU_ITEMS = [
         {
              icon: UserIcon ,
             label: 'Личные данные', 
-            path: '#'
+            path: '/profile'
         },
     ]
 
