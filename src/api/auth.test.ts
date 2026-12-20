@@ -61,6 +61,44 @@ describe('registration storage', () => {
     ])
   })
 
+  it('loads the avatar and skill images in the selected order after saving', async () => {
+    const response = new Response()
+    vi.spyOn(response, 'blob').mockResolvedValue(new Blob(['avatar'], { type: 'image/png' }))
+    vi.mocked(fetch).mockResolvedValueOnce(response)
+
+    const first = new File(['first'], 'first.jpg', { type: 'image/jpeg' })
+    const second = new File(['second'], 'second.png', { type: 'image/png' })
+
+    const { user, skill } = await registerUserApi({
+      ...registration,
+      profile: { ...registration.profile, avatarUrl: 'blob:avatar' },
+      skill: { ...registration.skill, imageUrls: [first, second] },
+    })
+
+    expect((await fetchUserById(user.id))?.avatarUrl).toBe(
+      `data:image/png;base64,${btoa('avatar')}`,
+    )
+    expect((await fetchSkillById(skill.id))?.imageUrls).toEqual([
+      `data:image/jpeg;base64,${btoa('first')}`,
+      `data:image/png;base64,${btoa('second')}`,
+    ])
+  })
+
+  it('retries the same file after a read error without a partial save', async () => {
+    const photo = new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })
+    const data = { ...registration, skill: { ...registration.skill, imageUrls: [photo] } }
+    const error = new DOMException('Cannot read file', 'NotReadableError')
+
+    vi.spyOn(FileReader.prototype, 'result', 'get').mockReturnValueOnce(null)
+    vi.spyOn(FileReader.prototype, 'error', 'get').mockReturnValueOnce(error)
+
+    await expect(registerUserApi(data)).rejects.toBe(error)
+    expect(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTRATIONS)).toBeNull()
+
+    const { skill } = await registerUserApi(data)
+    expect(skill.imageUrls).toEqual([`data:image/jpeg;base64,${btoa('photo')}`])
+  })
+
   it('keeps unrelated mocks and prefers local records with the same identifiers', async () => {
     const first = await registerUserApi(registration)
     const second = await registerUserApi({ ...registration, email: 'second@example.com' })

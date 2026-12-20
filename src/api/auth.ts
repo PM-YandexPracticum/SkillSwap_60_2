@@ -1,4 +1,5 @@
 import type { Skill, User } from '@/shared/types'
+import { prepareImageUrl } from './images'
 import { saveRegistration } from './registrationStorage'
 
 export interface RegisterUserData {
@@ -6,16 +7,21 @@ export interface RegisterUserData {
   password: string
   profile: Pick<User, 'name' | 'cityId' | 'birthDate' | 'gender'> & {
     learningSubcategoryId: string
-    avatarUrl?: User['avatarUrl']
+    avatarUrl?: User['avatarUrl'] | File
   }
   skill: Pick<Skill, 'title' | 'subcategoryId' | 'description'> & {
-    imageUrls?: Skill['imageUrls']
+    imageUrls?: (string | File)[]
   }
 }
 
 export async function registerUserApi(
   data: RegisterUserData,
 ): Promise<{ user: User; skill: Skill }> {
+  const [avatarUrl, imageUrls] = await Promise.all([
+    data.profile.avatarUrl == null ? null : prepareImageUrl(data.profile.avatarUrl),
+    Promise.all((data.skill.imageUrls ?? []).map(prepareImageUrl)),
+  ])
+
   const createdAt = new Date().toISOString()
   const user: User = {
     id: crypto.randomUUID(),
@@ -24,7 +30,7 @@ export async function registerUserApi(
     cityId: data.profile.cityId,
     birthDate: data.profile.birthDate,
     gender: data.profile.gender,
-    avatarUrl: data.profile.avatarUrl ?? null,
+    avatarUrl,
     aboutMe: '',
     learningSubcategoryIds: [data.profile.learningSubcategoryId],
     createdAt,
@@ -35,7 +41,7 @@ export async function registerUserApi(
     title: data.skill.title,
     subcategoryId: data.skill.subcategoryId,
     description: data.skill.description,
-    imageUrls: data.skill.imageUrls ?? [],
+    imageUrls,
     createdAt,
   }
 
