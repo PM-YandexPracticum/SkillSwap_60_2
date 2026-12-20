@@ -5,7 +5,13 @@ import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 export function getAuthUser(): AuthUser | null {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.AUTH_USER)
-    return raw ? (JSON.parse(raw) as AuthUser) : null
+    if (!raw) return null
+
+    const { id, name, email, token } = JSON.parse(raw) ?? {}
+    const fields = [id, name, email, token]
+    if (!fields.every((value) => typeof value === 'string' && value.trim())) return null
+
+    return { id, name, email, token }
   } catch {
     return null
   }

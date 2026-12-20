@@ -39,6 +39,11 @@ export interface SwapRequest {
 }
 
 // ─── Auth ────────────────────────────────────────────────
+export interface Credentials {
+  userId: User['id']
+  password: string
+}
+
 export interface AuthUser {
   id: string
   name: string

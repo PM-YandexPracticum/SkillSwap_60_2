@@ -1,9 +1,10 @@
 export const ROUTES = {
   HOME: '/',
+  ABOUT: '/about',
+  ALL_SKILLS: '/skills',
   SKILL: '/skill/:id',
   PROFILE: '/profile',
   FAVORITES: '/favorites',
-  CREATE: '/create',
   LOGIN: '/login',
   REGISTER: '/register',
   SERVER_ERROR: '/500',
@@ -23,6 +24,7 @@ export const SKILL_CATEGORIES = [
 
 export const LOCAL_STORAGE_KEYS = {
   AUTH_USER: 'skillswap_auth_user',
+  REGISTRATIONS: 'skillswap_registrations',
   FAVORITES: 'skillswap_favorites',
   REQUESTS: 'skillswap_requests',
   THEME: 'skillswap_theme',

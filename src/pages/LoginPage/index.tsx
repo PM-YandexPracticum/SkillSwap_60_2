@@ -1,19 +1,14 @@
-import { useNavigate } from 'react-router-dom'
 import { AuthLayout } from '@/components/ui/AuthLayout/AuthLayout'
 import { AuthIllustration } from '@/components/ui/AuthIllustration/AuthIllustration'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo/Logo'
 import { LoginForm } from '@/widgets/LoginForm'
-import { ROUTES } from '@/shared/lib/constants'
 import styles from './LoginPage.module.css'
 import crossIcon from '@/shared/assets/icons/cross.svg'
+import { useCloseAuthPage } from '@/components/app/router/authNavigation'
 
 export default function LoginPage() {
-  const navigate = useNavigate()
-
-  const handleClose = () => {
-    navigate(ROUTES.HOME)
-  }
+  const handleClose = useCloseAuthPage()
 
   const handleSubmit = () => {
     // TODO: подключить авторизацию, когда будет готов Redux/API

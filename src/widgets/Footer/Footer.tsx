@@ -1,6 +1,7 @@
 import {  Logo  } from '../../components/ui/Logo/Logo';                                         
 import styles from './Footer.module.css';
-import {    Link    } from 'react-router-dom';
+import { Link } from 'react-router-dom'
+import { ROUTES } from '@/shared/lib/constants'
 
 
 export const Footer = () => { 
@@ -15,10 +16,10 @@ export const Footer = () => {
                 <div className={styles.footerDetails}>
                 <ul className={styles.FooterList}>
                         <li className={styles.FooterItems} aria-label="О Проекте">
-                            <Link to="#" className={styles.FooterNav} >О проекте</Link>
+                            <Link to={ROUTES.ABOUT} className={styles.FooterNav}>О проекте</Link>
                         </li> 
                         <li className={styles.FooterItems} aria-label="Все навыки">
-                            <Link to="#" className={styles.FooterNav}>Все навыки</Link>
+                            <Link to={ROUTES.ALL_SKILLS} className={styles.FooterNav}>Все навыки</Link>
                         </li>
                 </ul>         
                 <ul className={styles.FooterList}>
