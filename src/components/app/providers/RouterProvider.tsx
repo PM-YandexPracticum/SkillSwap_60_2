@@ -6,6 +6,7 @@ import { restoreSession, selectIsSessionRestored } from '@/store/slices/authSlic
 import { AppHeader } from '@/widgets/Header/AppHeader'
 import { Footer } from '@/widgets/Footer'
 import { PrivateRoute } from '../router/PrivateRoute'
+import type { AuthNavigationState } from '../router/authNavigation'
 
 // Lazy-загрузка страниц — каждая страница грузится только при переходе на неё
 const CatalogPage = lazy(() => import('@/pages/CatalogPage'))
@@ -32,14 +33,13 @@ function withLayout(page: ReactNode) {
 function AuthRoutes() {
   const { state } = useLocation()
   const session = useAppSelector((state) => state.auth.session)
-  const [initialSession] = useState(session)
+  const [hadSessionOnEntry] = useState(() => session !== null)
+  const from = (state as AuthNavigationState | null)?.from
 
-  // Восстановленная сессия не должна закрывать форму при прямом переходе.
-  if (session && session !== initialSession) {
-    return <Navigate to={state?.from ?? ROUTES.HOME} replace />
-  }
+  if (!session) return <Outlet />
 
-  return <Outlet />
+  const destination = hadSessionOnEntry ? ROUTES.HOME : from ?? ROUTES.HOME
+  return <Navigate to={destination} replace />
 }
 
 export function AppRouter() {

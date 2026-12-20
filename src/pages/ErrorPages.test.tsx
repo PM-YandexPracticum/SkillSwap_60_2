@@ -62,7 +62,7 @@ describe('Error pages', () => {
     )
     fireEvent.click(main.getByRole('button', { name: 'Сообщить об ошибке' }))
     fireEvent.click(main.getByRole('button', { name: 'На главную' }))
-    expect(window.location.pathname).toBe(path)
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
   })
 
   it('uses the saved user in Header and handles logout', async () => {
