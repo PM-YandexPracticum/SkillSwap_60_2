@@ -1,2 +1,8 @@
-// Переэкспортируем типы из shared — используй именно этот импорт внутри entities/skill
-export type { Skill } from '@/shared/types'
+export interface ICard { 
+    id: string,
+    name: string,
+    description: string,
+    image: string,
+    canCatch: string[],
+    wantsToLearn: string[]                     
+}
