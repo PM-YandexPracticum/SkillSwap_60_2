@@ -1,7 +1,14 @@
-import { createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit'
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+  type ThunkDispatch,
+  type UnknownAction,
+} from '@reduxjs/toolkit'
 import { clearAuthUser, getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
-import type { AuthUser } from '@/shared/types'
+import type { AuthUser, User } from '@/shared/types'
 import type { RootState } from '@/store'
+import { loginUserApi } from '@/api/auth'
 import { selectUserById } from '../usersSlice/usersSlice'
 
 interface AuthState {
@@ -37,17 +44,19 @@ const authSlice = createSlice({
 
 export const { setSession, setRegistrationSuccess } = authSlice.actions
 
+type ThunkDispatchAny = ThunkDispatch<unknown, unknown, UnknownAction>
+
 export const createSession =
   ({ id, name, email }: Omit<AuthUser, 'token'>) =>
-  (dispatch: Dispatch) => {
+  (dispatch: ThunkDispatchAny) => {
     dispatch(setSession(saveAuthUser({ id, name, email })))
   }
 
-export const restoreSession = () => (dispatch: Dispatch) => {
+export const restoreSession = () => (dispatch: ThunkDispatchAny) => {
   dispatch(setSession(getAuthUser()))
 }
 
-export const logout = () => (dispatch: Dispatch) => {
+export const logout = () => (dispatch: ThunkDispatchAny) => {
   try {
     clearAuthUser()
   } finally {
@@ -55,9 +64,25 @@ export const logout = () => (dispatch: Dispatch) => {
   }
 }
 
-export const clearRegistrationSuccess = () => (dispatch: Dispatch) => {
+export const clearRegistrationSuccess = () => (dispatch: ThunkDispatchAny) => {
   dispatch(setRegistrationSuccess(false))
 }
+
+export const loginUser = createAsyncThunk<
+  User,
+  { email: string; password: string },
+  { rejectValue: string }
+>('auth/loginUser', async ({ email, password }, { dispatch, rejectWithValue }) => {
+  try {
+    const user = await loginUserApi(email, password)
+    dispatch(createSession({ id: user.id, name: user.name, email: user.email }))
+    return user
+  } catch (error) {
+    return rejectWithValue(
+      error instanceof Error ? error.message : 'Не удалось войти',
+    )
+  }
+})
 
 export const { selectIsAuthenticated, selectIsSessionRestored, selectIsRegistrationSuccess } =
   authSlice.selectors
