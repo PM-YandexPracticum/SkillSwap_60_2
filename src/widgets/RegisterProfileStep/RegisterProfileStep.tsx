@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { User } from '@/shared/types'
 import { categories } from '@/entities/categories/model/categories'
 import { getSubcategoriesByCategoryId, getCategoryBySubcategoryId } from '@/entities/categories/lib/categoryUtils'
@@ -46,6 +46,15 @@ export interface RegisterProfileStepProps {
   onNext: () => void
 }
 
+interface Errors {
+  name?: string
+  birthDate?: string
+  gender?: string
+  cityId?: string
+  learningCategoryId?: string
+  learningSubcategoryId?: string
+}
+
 export const RegisterProfileStep = ({
   avatar,
   name,
@@ -64,23 +73,33 @@ export const RegisterProfileStep = ({
   onBack,
   onNext,
 }: RegisterProfileStepProps) => {
-  const subcategoryOptions = useMemo<readonly SelectOption[]>(() => {
-    const items = getSubcategoriesByCategoryId(learningCategoryId || null);
+  const [errors, setErrors] = useState<Errors>({})
 
+  const subcategoryOptions = useMemo<readonly SelectOption[]>(() => {
+    const items = getSubcategoriesByCategoryId(learningCategoryId || null)
     return items.map((subcategory) => ({
       value: subcategory.id,
       label: subcategory.name,
-    }));
-  }, [learningCategoryId]);
+    }))
+  }, [learningCategoryId])
+
+  const clearError = (key: keyof Errors) => {
+    setErrors((prev) => {
+      if (!prev[key]) return prev
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
+  }
 
   const handleCategoryChange = (categoryId: string) => {
     onCategoryChange(categoryId)
+    clearError('learningCategoryId')
 
     if (learningSubcategoryId) {
       const allowed = getSubcategoriesByCategoryId(categoryId).some(
         (subcategory) => subcategory.id === learningSubcategoryId,
       )
-
       if (!allowed) {
         onSubcategoryChange('')
       }
@@ -88,16 +107,35 @@ export const RegisterProfileStep = ({
   }
 
   const handleSubcategoryChange = (subcategoryId: string) => {
-  onSubcategoryChange(subcategoryId)
+    onSubcategoryChange(subcategoryId)
+    clearError('learningSubcategoryId')
 
-  if (!learningCategoryId) {
-    const category = getCategoryBySubcategoryId(subcategoryId)
-
-    if (category) {
-      onCategoryChange(category.id)
+    if (!learningCategoryId) {
+      const category = getCategoryBySubcategoryId(subcategoryId)
+      if (category) {
+        onCategoryChange(category.id)
+      }
     }
   }
-}
+
+  const handleNext = () => {
+    const nextErrors: Errors = {}
+
+    if (!name.trim()) nextErrors.name = 'Введите имя'
+    if (!birthDate.trim()) nextErrors.birthDate = 'Укажите дату рождения'
+    if (!gender) nextErrors.gender = 'Укажите пол'
+    if (!cityId) nextErrors.cityId = 'Выберите город'
+    if (!learningCategoryId) nextErrors.learningCategoryId = 'Выберите категорию'
+    if (!learningSubcategoryId) nextErrors.learningSubcategoryId = 'Выберите подкатегорию'
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors)
+      return
+    }
+
+    setErrors({})
+    onNext()
+  }
 
   return (
     <section className={styles.step}>
@@ -106,14 +144,27 @@ export const RegisterProfileStep = ({
       </div>
 
       <div className={styles.fields}>
-        <Input label="Имя" placeholder="Введите ваше имя" value={name} onChange={onNameChange} />
+        <Input
+          label="Имя"
+          placeholder="Введите ваше имя"
+          value={name}
+          onChange={(value) => {
+            onNameChange(value)
+            clearError('name')
+          }}
+          error={errors.name}
+        />
 
         <div className={styles.row}>
           <DateInput
             label="Дата рождения"
             placeholder="дд.мм.гггг"
             value={birthDate}
-            onChange={onBirthDateChange}
+            onChange={(value) => {
+              onBirthDateChange(value)
+              clearError('birthDate')
+            }}
+            error={errors.birthDate}
           />
 
           <Select
@@ -121,7 +172,11 @@ export const RegisterProfileStep = ({
             placeholder="Не указан"
             options={GENDER_OPTIONS}
             value={gender}
-            onChange={(value) => onGenderChange(value as User['gender'] | '')}
+            onChange={(value) => {
+              onGenderChange(value as User['gender'] | '')
+              clearError('gender')
+            }}
+            error={errors.gender}
           />
         </div>
 
@@ -130,7 +185,11 @@ export const RegisterProfileStep = ({
           placeholder="Не указан"
           options={CITY_OPTIONS}
           value={cityId}
-          onChange={onCityChange}
+          onChange={(value) => {
+            onCityChange(value)
+            clearError('cityId')
+          }}
+          error={errors.cityId}
         />
 
         <Select
@@ -139,6 +198,7 @@ export const RegisterProfileStep = ({
           options={CATEGORY_OPTIONS}
           value={learningCategoryId}
           onChange={handleCategoryChange}
+          error={errors.learningCategoryId}
         />
 
         <Select
@@ -147,6 +207,7 @@ export const RegisterProfileStep = ({
           options={subcategoryOptions}
           value={learningSubcategoryId}
           onChange={handleSubcategoryChange}
+          error={errors.learningSubcategoryId}
         />
       </div>
 
@@ -154,7 +215,7 @@ export const RegisterProfileStep = ({
         <Button variant="outline" size="form" type="button" onClick={onBack}>
           Назад
         </Button>
-        <Button variant="primary" size="form" type="button" onClick={onNext}>
+        <Button variant="primary" size="form" type="button" onClick={handleNext}>
           Продолжить
         </Button>
       </div>

@@ -7,11 +7,13 @@ import { selectUserById } from '../usersSlice/usersSlice'
 interface AuthState {
   session: AuthUser | null
   isRestored: boolean
+  isRegistrationSuccess: boolean
 }
 
 const initialState: AuthState = {
   session: null,
   isRestored: false,
+  isRegistrationSuccess: false,
 }
 
 const authSlice = createSlice({
@@ -22,14 +24,18 @@ const authSlice = createSlice({
       state.session = payload
       state.isRestored = true
     },
+    setRegistrationSuccess(state, { payload }: PayloadAction<boolean>) {
+      state.isRegistrationSuccess = payload
+    },
   },
   selectors: {
     selectIsAuthenticated: (state) => state.session !== null,
     selectIsSessionRestored: (state) => state.isRestored,
+    selectIsRegistrationSuccess: (state) => state.isRegistrationSuccess,
   },
 })
 
-const { setSession } = authSlice.actions
+export const { setSession, setRegistrationSuccess } = authSlice.actions
 
 export const createSession =
   ({ id, name, email }: Omit<AuthUser, 'token'>) =>
@@ -49,7 +55,12 @@ export const logout = () => (dispatch: Dispatch) => {
   }
 }
 
-export const { selectIsAuthenticated, selectIsSessionRestored } = authSlice.selectors
+export const clearRegistrationSuccess = () => (dispatch: Dispatch) => {
+  dispatch(setRegistrationSuccess(false))
+}
+
+export const { selectIsAuthenticated, selectIsSessionRestored, selectIsRegistrationSuccess } =
+  authSlice.selectors
 
 export function selectCurrentUser(state: Pick<RootState, 'auth' | 'users'>) {
   const { session } = state.auth

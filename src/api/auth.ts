@@ -1,6 +1,7 @@
+import { fetchUsers } from '@/entities/user'
 import type { Skill, User } from '@/shared/types'
 import { prepareImageUrl } from './images'
-import { saveRegistration } from './registrationStorage'
+import { readRegistrations, saveRegistration } from './registrationStorage'
 
 export interface RegisterUserData {
   email: User['email']
@@ -14,9 +15,33 @@ export interface RegisterUserData {
   }
 }
 
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase()
+}
+
+export async function isEmailTaken(email: string): Promise<boolean> {
+  const normalized = normalizeEmail(email)
+
+  const users = await fetchUsers()
+  if (users.some((user) => normalizeEmail(user.email) === normalized)) {
+    return true
+  }
+
+  const registered = readRegistrations()
+  if (registered.some((item) => normalizeEmail(item.user.email) === normalized)) {
+    return true
+  }
+
+  return false
+}
+
 export async function registerUserApi(
   data: RegisterUserData,
 ): Promise<{ user: User; skill: Skill }> {
+  if (await isEmailTaken(data.email)) {
+    throw new Error('Email уже используется')
+  }
+
   const [avatarUrl, imageUrls] = await Promise.all([
     data.profile.avatarUrl == null ? null : prepareImageUrl(data.profile.avatarUrl),
     Promise.all((data.skill.imageUrls ?? []).map(prepareImageUrl)),
@@ -26,7 +51,7 @@ export async function registerUserApi(
   const user: User = {
     id: crypto.randomUUID(),
     name: data.profile.name,
-    email: data.email.trim().toLowerCase(),
+    email: normalizeEmail(data.email),
     cityId: data.profile.cityId,
     birthDate: data.profile.birthDate,
     gender: data.profile.gender,

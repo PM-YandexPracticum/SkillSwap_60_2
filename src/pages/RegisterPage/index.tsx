@@ -8,10 +8,6 @@ import { useCloseAuthPage } from '@/components/app/router/authNavigation'
 export default function RegisterPage() {
   const handleClose = useCloseAuthPage()
 
-  function handleComplete() {
-    window.alert('Регистрация завершена')
-  }
-
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -28,7 +24,7 @@ export default function RegisterPage() {
       </header>
 
       <main className={styles.content}>
-        <RegistrationFlow onComplete={handleComplete} />
+        <RegistrationFlow />
       </main>
     </div>
   )

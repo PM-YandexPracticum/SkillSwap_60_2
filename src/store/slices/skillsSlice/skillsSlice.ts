@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { fetchSkills } from '@/api/skills'
 import type { Skill } from '@/shared/types'
 
@@ -28,7 +28,11 @@ export const loadSkills = createAsyncThunk<Skill[], void, { rejectValue: string 
 const skillsSlice = createSlice({
   name: 'skills',
   initialState,
-  reducers: {},
+  reducers: {
+    addSkill(state, action: PayloadAction<Skill>) {
+      state.items.push(action.payload)
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(loadSkills.pending, (state) => {
@@ -46,6 +50,8 @@ const skillsSlice = createSlice({
       })
   },
 })
+
+export const { addSkill } = skillsSlice.actions
 
 export const skillsReducer = skillsSlice.reducer
 export default skillsReducer
