@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { RegisterSkillStep, type RegisterSkillStepValue } from '..'
 
-function renderStep() {
+function renderStep(initialValue?: Partial<RegisterSkillStepValue>) {
   const user = userEvent.setup()
   const onBack = vi.fn()
   const onComplete = vi.fn()
@@ -16,6 +16,7 @@ function renderStep() {
       categoryId: '',
       subcategoryId: '',
       images: [],
+      ...initialValue,
     })
 
     return (
@@ -61,6 +62,19 @@ describe('RegisterSkillStep', () => {
     const imageInput = container.querySelector<HTMLInputElement>('input[type="file"]')
     if (!imageInput) throw new Error('Image input was not rendered')
 
+    await user.type(screen.getByLabelText(/название навыка/i), 'Игра на гитаре')
+
+    await user.click(screen.getByRole('combobox', { name: 'Категория навыка' }))
+    await user.click(screen.getByRole('option', { name: 'Творчество и искусство' }))
+
+    await user.click(screen.getByRole('combobox', { name: 'Подкатегория навыка' }))
+    await user.click(screen.getByRole('option', { name: 'Фотография' }))
+
+    await user.type(
+      screen.getByPlaceholderText(/коротко опишите/i),
+      'Научу основам игры',
+    )
+
     await user.upload(imageInput, new File(['mock'], 'skill.png', { type: 'image/png' }))
     expect(screen.getByText('skill.png')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Удалить файл skill.png' }))
@@ -69,7 +83,36 @@ describe('RegisterSkillStep', () => {
     await user.click(screen.getByRole('button', { name: 'Назад' }))
     expect(onBack).toHaveBeenCalledTimes(1)
     expect(onComplete).not.toHaveBeenCalled()
+
     await user.click(screen.getByRole('button', { name: 'Продолжить' }))
     expect(onComplete).toHaveBeenCalledTimes(1)
+  })
+
+  it('показывает ошибки обязательных полей и не вызывает onComplete', async () => {
+    const { user, onComplete } = renderStep()
+
+    await user.click(screen.getByRole('button', { name: 'Продолжить' }))
+
+    expect(await screen.findByText(/введите название навыка/i)).toBeInTheDocument()
+    expect(screen.getByText(/выберите категорию/i)).toBeInTheDocument()
+    expect(screen.getByText(/выберите подкатегорию/i)).toBeInTheDocument()
+    expect(screen.getByText(/введите описание/i)).toBeInTheDocument()
+    expect(onComplete).not.toHaveBeenCalled()
+  })
+
+  it('показывает ошибку, если подкатегория не относится к выбранной категории', async () => {
+    const { user, onComplete } = renderStep({
+      title: 'Навык',
+      description: 'Описание',
+      categoryId: 'business',
+      subcategoryId: 'photography',
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Продолжить' }))
+
+    expect(
+      await screen.findByText(/подкатегория не относится к выбранной категории/i),
+    ).toBeInTheDocument()
+    expect(onComplete).not.toHaveBeenCalled()
   })
 })

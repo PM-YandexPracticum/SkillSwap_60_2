@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { fetchUsers, type User } from '@/entities/user'
 
 interface UsersState {
@@ -24,7 +24,11 @@ export const loadUsers = createAsyncThunk<User[], void, { state: { users: UsersS
 const usersSlice = createSlice({
   name: 'users',
   initialState,
-  reducers: {},
+  reducers: {
+    addUser(state, action: PayloadAction<User>) {
+      state.items.push(action.payload)
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(loadUsers.pending, (state) => {
@@ -47,6 +51,8 @@ const usersSlice = createSlice({
     selectUsersError: (state) => state.error,
   },
 })
+
+export const { addUser } = usersSlice.actions
 
 export const { selectUsers, selectUserById, selectUsersStatus, selectUsersError } =
   usersSlice.selectors

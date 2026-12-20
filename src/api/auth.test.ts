@@ -62,9 +62,17 @@ describe('registration storage', () => {
   })
 
   it('loads the avatar and skill images in the selected order after saving', async () => {
-    const response = new Response()
-    vi.spyOn(response, 'blob').mockResolvedValue(new Blob(['avatar'], { type: 'image/png' }))
-    vi.mocked(fetch).mockResolvedValueOnce(response)
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === 'blob:avatar') {
+        const response = new Response()
+        vi.spyOn(response, 'blob').mockResolvedValue(
+          new Blob(['avatar'], { type: 'image/png' }),
+        )
+        return response
+      }
+      return Response.json(mockDatabase[url])
+    })
+    vi.stubGlobal('fetch', fetchMock)
 
     const first = new File(['first'], 'first.jpg', { type: 'image/jpeg' })
     const second = new File(['second'], 'second.png', { type: 'image/png' })

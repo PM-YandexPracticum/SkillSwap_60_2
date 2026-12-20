@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CredentialsFields } from '@/widgets/CredentialsFields/CredentialsFields'
 import { Button } from '@/components/ui/Button'
@@ -11,9 +12,12 @@ interface RegisterCredentialsStepProps {
   onPasswordChange: (value: string) => void
   emailError?: string
   passwordError?: string
-  onNext: () => void
+  onNext: () => void | Promise<void>
   loginUrl?: string
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const MIN_PASSWORD_LENGTH = 8
 
 export const RegisterCredentialsStep = ({
   email,
@@ -25,20 +29,51 @@ export const RegisterCredentialsStep = ({
   onNext,
   loginUrl = ROUTES.LOGIN,
 }: RegisterCredentialsStepProps) => {
+  const [localEmailError, setLocalEmailError] = useState<string>()
+  const [localPasswordError, setLocalPasswordError] = useState<string>()
+
+  const handleNext = async () => {
+    let hasError = false
+
+    if (!EMAIL_RE.test(email.trim())) {
+      setLocalEmailError('Некорректный email')
+      hasError = true
+    } else {
+      setLocalEmailError(undefined)
+    }
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setLocalPasswordError('Пароль должен содержать не менее 8 знаков')
+      hasError = true
+    } else {
+      setLocalPasswordError(undefined)
+    }
+
+    if (hasError) return
+
+    await onNext()
+  }
+
   return (
     <div className={styles.container}>
       <CredentialsFields
         email={email}
         password={password}
-        onEmailChange={onEmailChange}
-        onPasswordChange={onPasswordChange}
-        emailError={emailError}
-        passwordError={passwordError}
+        onEmailChange={(value) => {
+          onEmailChange(value)
+          setLocalEmailError(undefined)
+        }}
+        onPasswordChange={(value) => {
+          onPasswordChange(value)
+          setLocalPasswordError(undefined)
+        }}
+        emailError={emailError ?? localEmailError}
+        passwordError={passwordError ?? localPasswordError}
         passwordPlaceholder="Придумайте надёжный пароль"
         passwordHint="Пароль должен содержать не менее 8 знаков"
       />
 
-      <Button variant="primary" size="form" onClick={onNext}>
+      <Button variant="primary" size="form" onClick={handleNext}>
         Далее
       </Button>
 

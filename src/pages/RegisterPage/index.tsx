@@ -9,10 +9,6 @@ import styles from './RegisterPage.module.css'
 export default function RegisterPage() {
   const navigate = useNavigate()
 
-  function handleComplete() {
-    window.alert('Регистрация завершена')
-  }
-
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -29,7 +25,7 @@ export default function RegisterPage() {
       </header>
 
       <main className={styles.content}>
-        <RegistrationFlow onComplete={handleComplete} />
+        <RegistrationFlow />
       </main>
     </div>
   )
