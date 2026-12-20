@@ -1,10 +1,10 @@
 export const ROUTES = {
   HOME: '/',
   ABOUT: '/about',
+  ALL_SKILLS: '/skills',
   SKILL: '/skill/:id',
   PROFILE: '/profile',
   FAVORITES: '/favorites',
-  CREATE: '/create',
   LOGIN: '/login',
   REGISTER: '/register',
   SERVER_ERROR: '/500',

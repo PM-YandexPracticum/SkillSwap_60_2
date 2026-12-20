@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { CredentialsFields } from '@/widgets/CredentialsFields/CredentialsFields'
 import { Button } from '@/components/ui/Button'
 import styles from './RegisterCredentialsStep.module.css'
@@ -29,6 +29,8 @@ export const RegisterCredentialsStep = ({
   onNext,
   loginUrl = ROUTES.LOGIN,
 }: RegisterCredentialsStepProps) => {
+  const { state } = useLocation()
+
   const [localEmailError, setLocalEmailError] = useState<string>()
   const [localPasswordError, setLocalPasswordError] = useState<string>()
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -93,7 +95,7 @@ export const RegisterCredentialsStep = ({
         {isSubmitting ? 'Проверка…' : 'Далее'}
       </Button>
 
-      <Link to={loginUrl} className={styles.loginLink}>
+      <Link to={loginUrl} state={state} className={styles.loginLink}>
         Уже есть аккаунт? Войти
       </Link>
     </div>

@@ -1,13 +1,18 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { configureStore } from '@reduxjs/toolkit'
 import { RegistrationFlow } from './RegistrationFlow'
+import { AppRouter } from '@/components/app/providers/RouterProvider'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { fetchUsers } from '@/api/users'
 import * as authApi from '@/api/auth'
 import authReducer from '@/store/slices/authSlice/authSlice'
 import usersReducer from '@/store/slices/usersSlice/usersSlice'
 import { skillsReducer } from '@/store/slices/skillsSlice'
+
+vi.mock('@/api/users', () => ({ fetchUsers: vi.fn() }))
 
 vi.mock('@/api/auth', () => ({
   isEmailTaken: vi.fn(),
@@ -38,16 +43,6 @@ vi.mock('@/components/ui/DateInput', () => ({
   ),
 }))
 
-const mockNavigate = vi.fn()
-
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  }
-})
-
 function makeStore() {
   return configureStore({
     reducer: {
@@ -58,13 +53,13 @@ function makeStore() {
   })
 }
 
-function renderFlow(initialEntries?: Parameters<typeof MemoryRouter>[0]['initialEntries']) {
+function renderFlow() {
   const store = makeStore()
   const onComplete = vi.fn()
 
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={initialEntries}>
+      <MemoryRouter>
         <RegistrationFlow onComplete={onComplete} />
       </MemoryRouter>
     </Provider>,
@@ -126,9 +121,43 @@ async function fillStep3() {
   await screen.findByRole('heading', { name: 'Ваше предложение' })
 }
 
+function mockSuccessfulRegistration() {
+  const result = {
+    user: {
+      id: 'u1',
+      name: 'Иван',
+      email: 'new@example.com',
+      cityId: 'moscow',
+      birthDate: '1990-01-01',
+      gender: 'male',
+      avatarUrl: null,
+      aboutMe: '',
+      learningSubcategoryIds: ['photography'],
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    skill: {
+      id: 's1',
+      authorId: 'u1',
+      title: 'Игра на гитаре',
+      subcategoryId: 'photography',
+      description: 'Научу основам игры на гитаре',
+      imageUrls: [],
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+  } satisfies Awaited<ReturnType<typeof authApi.registerUserApi>>
+  vi.mocked(authApi.registerUserApi).mockResolvedValue(result)
+  vi.mocked(fetchUsers).mockResolvedValue([result.user])
+}
+
 describe('RegistrationFlow', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
+  })
+
+  afterEach(() => {
+    cleanup()
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.AUTH_USER)
+    window.history.replaceState(null, '', '/')
   })
 
   it('показывает «Email уже используется» и остаётся на первом шаге', async () => {
@@ -239,30 +268,8 @@ describe('RegistrationFlow', () => {
     expect(screen.getByText('Игра на гитаре')).toBeInTheDocument()
   })
 
-  it('успешная регистрация вызывает onComplete и переводит в каталог', async () => {
-    vi.mocked(authApi.registerUserApi).mockResolvedValue({
-      user: {
-        id: 'u1',
-        name: 'Иван',
-        email: 'new@example.com',
-        cityId: 'moscow',
-        birthDate: '1990-01-01',
-        gender: 'male',
-        avatarUrl: null,
-        aboutMe: '',
-        learningSubcategoryIds: ['photography'],
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-      skill: {
-        id: 's1',
-        authorId: 'u1',
-        title: 'Игра на гитаре',
-        subcategoryId: 'photography',
-        description: 'Научу основам игры на гитаре',
-        imageUrls: [],
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-    })
+  it('успешная регистрация вызывает onComplete и обновляет Redux', async () => {
+    mockSuccessfulRegistration()
 
     const { store, onComplete } = renderFlow()
     await fillStep1()
@@ -273,44 +280,32 @@ describe('RegistrationFlow', () => {
 
     await waitFor(() => {
       expect(onComplete).toHaveBeenCalledTimes(1)
-      expect(mockNavigate).toHaveBeenCalledWith('/')
     })
 
     const state = store.getState()
     expect(state.auth.isRegistrationSuccess).toBe(true)
+    expect(state.auth.session?.id).toBe('u1')
     expect(state.users.items).toHaveLength(1)
     expect(state.skills.items).toHaveLength(1)
   })
 
-  it('при регистрации со страницы навыка возвращает на исходный навык', async () => {
-    vi.mocked(authApi.registerUserApi).mockResolvedValue({
-      user: {
-        id: 'u1',
-        name: 'Иван',
-        email: 'new@example.com',
-        cityId: 'moscow',
-        birthDate: '1990-01-01',
-        gender: 'male',
-        avatarUrl: null,
-        aboutMe: '',
-        learningSubcategoryIds: ['photography'],
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-      skill: {
-        id: 's1',
-        authorId: 'u1',
-        title: 'Игра на гитаре',
-        subcategoryId: 'photography',
-        description: 'Научу основам игры на гитаре',
-        imageUrls: [],
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-    })
+  it.each([
+    {
+      from: { pathname: '/skill/original-skill-id', search: '?tab=details', hash: '#offer' },
+      expectedUrl: '/skill/original-skill-id?tab=details#offer',
+    },
+    { from: undefined, expectedUrl: '/' },
+  ])('после регистрации открывает $expectedUrl', async ({ from, expectedUrl }) => {
+    mockSuccessfulRegistration()
+    window.history.replaceState({ idx: 0, usr: from ? { from } : null }, '', '/register')
 
-    renderFlow([
-      { pathname: '/register', state: { from: '/skill/original-skill-id' } },
-    ])
+    render(
+      <Provider store={makeStore()}>
+        <AppRouter />
+      </Provider>,
+    )
 
+    await screen.findByLabelText(/^email$/i)
     await fillStep1()
     await fillStep2()
     await fillStep3()
@@ -318,7 +313,8 @@ describe('RegistrationFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: /готово/i }))
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/skill/original-skill-id')
+      const { pathname, search, hash } = window.location
+      expect(pathname + search + hash).toBe(expectedUrl)
     })
   })
 })

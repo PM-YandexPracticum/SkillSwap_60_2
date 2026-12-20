@@ -1,36 +1,13 @@
-import { useState, useEffect } from 'react'
 import styles from './AboutPage.module.css'
 import { teamMembersMock } from '@/entities/teamMember'
-import { Header } from '@/widgets/Header/Header'
+import { AppHeader } from '@/widgets/Header/AppHeader'
 import { Footer } from '@/widgets/Footer'
 import githubLogo from '@/shared/assets/images/aboutPage/about_page_github_logo.png'
-import { getAuthUser, clearAuthUser } from '@/features/auth/model/authUtils'
-import { fetchUserById } from '@/entities/user'
-import type { User } from '@/shared/types'
 
 export default function AboutPage() {
-  const [currentUser, setCurrentUser] = useState<User | null>(null)
-
-  useEffect(() => {
-    const authUser = getAuthUser()
-    if (!authUser) {
-      setCurrentUser(null)
-      return
-    }
-
-    fetchUserById(authUser.id)
-      .then((user) => setCurrentUser(user ?? null))
-      .catch(() => setCurrentUser(null))
-  }, [])
-
-  const handleLogout = () => {
-    clearAuthUser()
-    setCurrentUser(null)
-  }
-
   return (
     <>
-      <Header currentUser={currentUser} onLogout={handleLogout} />
+      <AppHeader />
       <main className={styles.aboutPage}>
         <div className={styles.aboutPageContainer}>
           <h1 className={styles.aboutPageTitle}>Команда разработчиков SkillSwap</h1>

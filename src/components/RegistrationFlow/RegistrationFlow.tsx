@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useDispatch } from 'react-redux'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { AuthIllustration } from '@/components/ui/AuthIllustration/AuthIllustration'
 import { AuthLayout } from '@/components/ui/AuthLayout/AuthLayout'
 import { StepIndicator } from '@/components/ui/StepIndicator/StepIndicator'
@@ -13,7 +12,6 @@ import { RegisterSkillStep, type RegisterSkillStepValue } from '@/widgets/Regist
 import { isEmailTaken } from '@/api/auth'
 import { registerUser } from '@/store/slices/authSlice/registerUser'
 import type { AppDispatch } from '@/store'
-import { ROUTES } from '@/shared/lib/constants'
 import styles from './RegistrationFlow.module.css'
 import profileIllustration from '@/shared/assets/images/user info.svg'
 import skillIllustration from '@/shared/assets/images/school-board.svg'
@@ -29,10 +27,6 @@ interface RegistrationFlowProps {
   onComplete?: () => void | Promise<void>
   profileImage?: string
   skillImage?: string
-}
-
-interface RegistrationLocationState {
-  from?: string
 }
 
 const stepCopy = {
@@ -80,9 +74,6 @@ export function RegistrationFlow({
   })
 
   const dispatch = useDispatch<AppDispatch>()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const from = (location.state as RegistrationLocationState | null)?.from
 
   useEffect(() => {
     return () => {
@@ -145,14 +136,8 @@ export function RegistrationFlow({
     ).unwrap()
 
     await onComplete?.()
-
-    if (from && from.startsWith('/skill/')) {
-      navigate(from)
-    } else {
-      navigate(ROUTES.HOME)
-    }
   }
-
+  
   let form: ReactNode
 
   switch (step) {
