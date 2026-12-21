@@ -1,5 +1,4 @@
 // TODO: реализовать страницу CreateSkillPage
-
 export default function CreateSkillPage() {
   return (
     <main>
