@@ -6,6 +6,7 @@ import UserIcon from '../../shared/assets/icons/user.svg';
 import styles from './ProfileSidebar.module.css';
 import {    ProfileNavItem  } from '../../components/ui/ProfileNavItem/ProfileNavItem';
 import {useLocation} from 'react-router-dom';
+import { ROUTES } from '@/shared/lib/constants';
 
 const MENU_ITEMS = [ 
         {
@@ -21,7 +22,7 @@ const MENU_ITEMS = [
         {
              icon: LikeIcon ,
             label: 'Избранное', 
-            path: '/favorites'
+            path: ROUTES.FAVORITES
                 },
         {
              icon: IdeaIcon ,
@@ -31,7 +32,7 @@ const MENU_ITEMS = [
         {
              icon: UserIcon ,
             label: 'Личные данные', 
-            path: '/profile'
+            path: ROUTES.PROFILE
         },
     ]
 
@@ -46,12 +47,14 @@ export const ProfileSidebar = () => {
             <div className={styles.SidebarContent}>
                 <ul className={styles.SidebarList}>
                     {MENU_ITEMS.map((item) => (
-                        <ProfileNavItem 
-                        key={item.label} 
-                        icon={<img src={item.icon} alt="" />} 
-                        text={item.label} 
-                        to={item.path} 
-                        isActive={isActive(item.path)}  />
+                    <li key={item.label}>
+                        <ProfileNavItem
+                        icon={<img src={item.icon} alt="" />}
+                        text={item.label}
+                        to={item.path}
+                        isActive={item.path !== undefined && isActive(item.path)}
+                        />
+                    </li>
                     ))}
                 </ul>
             </div>
