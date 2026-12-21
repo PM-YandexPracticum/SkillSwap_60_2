@@ -1,6 +1,7 @@
 import { subcategories } from '../model/subcategories'
 import { categories } from '../model/categories'
-import type { Category, SubCategory } from '../model/types'
+import type { Category, SubCategory, SkillTagItem } from '../model/types'
+
 
 export function getSubcategoriesByCategoryId(categoryId: string | null): readonly SubCategory[] {
   return categoryId === null
@@ -17,3 +18,41 @@ export function getCategoryBySubcategoryId(subcategoryId: string): Category | un
 
   return categories.find((category) => category.id === subcategory.categoryId)
 }
+
+
+export function getSubcategoryById(id: string): SubCategory | undefined {
+  return subcategories.find((item) => item.id === id);
+}
+
+
+export function getSkillTagItemBySubcategoryId(subcategoryId: string): SkillTagItem | null {
+  const sub = getSubcategoryById(subcategoryId);
+  if (!sub) return null;
+  return {
+    id: sub.id,
+    name: sub.name,
+    categoryId: sub.categoryId,
+  };
+}
+
+
+export function getSkillTagItemsBySubcategoriesId(
+  subcategoryIds: readonly string[],
+): SkillTagItem[] {
+  return subcategoryIds
+    .map(getSkillTagItemBySubcategoryId)
+    .filter((item): item is SkillTagItem => item !== null);
+}
+
+
+export function getTeachSkills(
+  skills: readonly { authorId: string; subcategoryId: string }[],
+  authorId: string,
+): SkillTagItem[] {
+  return skills
+    .filter((skill) => skill.authorId === authorId)
+    .map((skill) => getSkillTagItemBySubcategoryId(skill.subcategoryId))
+    .filter((item): item is SkillTagItem => item !== null);
+}
+
+

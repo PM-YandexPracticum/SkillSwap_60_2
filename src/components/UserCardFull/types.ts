@@ -1,17 +1,4 @@
-export type CategoryId =
-  | 'business'
-  | 'art'
-  | 'languages'
-  | 'education'
-  | 'home'
-  | 'health'
-  | (string & {})
-
-export interface SkillTagItem {
-  id: string
-  name: string
-  categoryId: CategoryId
-}
+import { SkillTagItem } from '@/entities/categories/model/types'
 
 export interface UserCardFullProps {
   id: string
