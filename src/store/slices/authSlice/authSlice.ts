@@ -1,9 +1,9 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { clearAuthUser, getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
 import type { AuthUser } from '@/shared/types'
-import type { AppDispatch, RootState } from '@/store'
 import { selectUserById } from '../usersSlice/usersSlice'
-import { persistFavorites } from '../favoritesSlice/favoritesSlice'
+import { createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit'
+import type { RootState } from '@/store'
+
 
 interface AuthState {
   session: AuthUser | null
@@ -40,16 +40,15 @@ export const { setSession, setRegistrationSuccess } = authSlice.actions
 
 export const createSession =
   ({ id, name, email }: Omit<AuthUser, 'token'>) =>
-  (dispatch: AppDispatch) => {
+  (dispatch: Dispatch) => {
     dispatch(setSession(saveAuthUser({ id, name, email })))
   }
 
-export const restoreSession = () => (dispatch: AppDispatch) => {
+export const restoreSession = () => (dispatch: Dispatch) => {
   dispatch(setSession(getAuthUser()))
 }
 
-export const logout = () => (dispatch: AppDispatch) => {
-  dispatch(persistFavorites())
+export const logout = () => (dispatch: Dispatch) => {
   try {
     clearAuthUser()
   } finally {
@@ -57,7 +56,7 @@ export const logout = () => (dispatch: AppDispatch) => {
   }
 }
 
-export const clearRegistrationSuccess = () => (dispatch: AppDispatch) => {
+export const clearRegistrationSuccess = () => (dispatch: Dispatch) => {
   dispatch(setRegistrationSuccess(false))
 }
 

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { configureStore } from '@reduxjs/toolkit'
 import usersReducer from '../usersSlice/usersSlice'
+import { readFavorites } from './favoritesStorage'
 import {
   favoritesReducer,
   loadFavorites,
@@ -61,7 +62,7 @@ describe('favoritesSlice', () => {
     )
 
     const store = makeStore()
-    store.dispatch(restoreFavorites())
+    store.dispatch(restoreFavorites(readFavorites()))
 
     expect(selectFavoriteIds(store.getState(), 'u1')).toEqual(['u2', 'u3'])
   })
@@ -82,7 +83,7 @@ describe('favoritesSlice', () => {
     expect(localStorage.getItem(LOCAL_STORAGE_KEYS.FAVORITES)).toContain('u2')
 
     const store2 = makeStore()
-    store2.dispatch(restoreFavorites())
+    store2.dispatch(restoreFavorites(readFavorites()))
     expect(selectFavoriteIds(store2.getState(), 'u1')).toEqual(['u2'])
   })
 

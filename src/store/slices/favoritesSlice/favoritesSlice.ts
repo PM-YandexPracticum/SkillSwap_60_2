@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/tool
 import type { ThunkAction, UnknownAction } from '@reduxjs/toolkit'
 import { fetchFavorites } from '@/api/favorites'
 import type { RootState } from '@/store'
-import { readFavorites, saveFavorites, type FavoriteRecord } from './favoritesStorage'
+import { saveFavorites, type FavoriteRecord } from './favoritesStorage'
 
 export interface FavoritesState {
   byUser: Record<string, string[]>
@@ -45,8 +45,8 @@ const favoritesSlice = createSlice({
   name: 'favorites',
   initialState,
   reducers: {
-    restoreFavorites(state) {
-      state.byUser = normalizeRecords(readFavorites())
+    restoreFavorites(state, action: PayloadAction<FavoriteRecord[]>) {
+      state.byUser = normalizeRecords(action.payload)
     },
     toggleFavoriteAction(
       state,

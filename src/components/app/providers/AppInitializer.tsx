@@ -10,6 +10,7 @@ import {
 } from '@/store/slices/authSlice/authSlice'
 import { loadUsers, selectUsersStatus } from '@/store/slices/usersSlice/usersSlice'
 import { loadSkills } from '@/store/slices/skillsSlice'
+import { loadFavorites } from '@/store/slices/favoritesSlice/favoritesSlice'
 
 interface AppInitializerProps {
   children: ReactNode
@@ -34,6 +35,7 @@ export function AppInitializer({ children }: AppInitializerProps) {
     }
     dispatch(loadUsers())
     dispatch(loadSkills())
+    dispatch(loadFavorites())
   }, [dispatch, isRestored])
 
   // 2. После успешной загрузки пользователей проверяем сессию
