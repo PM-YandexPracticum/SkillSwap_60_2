@@ -27,5 +27,6 @@ export const LOCAL_STORAGE_KEYS = {
   REGISTRATIONS: 'skillswap_registrations',
   FAVORITES: 'skillswap_favorites',
   REQUESTS: 'skillswap_requests',
+  NOTIFICATIONS: 'skillswap_notifications',
   THEME: 'skillswap_theme',
 } as const
