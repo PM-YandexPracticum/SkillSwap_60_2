@@ -1,17 +1,29 @@
+import { useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { AuthLayout } from '@/components/ui/AuthLayout/AuthLayout'
 import { AuthIllustration } from '@/components/ui/AuthIllustration/AuthIllustration'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo/Logo'
-import { LoginForm } from '@/widgets/LoginForm'
+import { LoginForm, type LoginCredentials } from '@/widgets/LoginForm'
 import styles from './LoginPage.module.css'
 import crossIcon from '@/shared/assets/icons/cross.svg'
 import { useCloseAuthPage } from '@/components/app/router/authNavigation'
+import { loginUser } from '@/store/slices/authSlice/authSlice'
+import type { AppDispatch } from '@/store'
 
 export default function LoginPage() {
+  const dispatch = useDispatch<AppDispatch>()
   const handleClose = useCloseAuthPage()
+  const [error, setError] = useState<string>()
 
-  const handleSubmit = () => {
-    // TODO: подключить авторизацию, когда будет готов Redux/API
+  const handleSubmit = async (credentials: LoginCredentials) => {
+    setError(undefined)
+
+    try {
+      await dispatch(loginUser(credentials)).unwrap()
+    } catch (err) {
+      setError(typeof err === 'string' ? err : 'Не удалось войти')
+    }
   }
 
   const illustration = (
@@ -40,7 +52,7 @@ export default function LoginPage() {
 
       <main className={styles.content}>
         <AuthLayout
-          leftContent={<LoginForm onSubmit={handleSubmit} />}
+          leftContent={<LoginForm onSubmit={handleSubmit} error={error} />}
           rightContent={illustration}
         />
       </main>
