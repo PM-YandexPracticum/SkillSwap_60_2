@@ -1,14 +1,8 @@
-import {
-  createAsyncThunk,
-  createSlice,
-  type PayloadAction,
-  type ThunkDispatch,
-  type UnknownAction,
-} from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit'
+import { loginUserApi } from '@/api/auth'
 import { clearAuthUser, getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
 import type { AuthUser, User } from '@/shared/types'
 import type { RootState } from '@/store'
-import { loginUserApi } from '@/api/auth'
 import { selectUserById } from '../usersSlice/usersSlice'
 
 interface AuthState {
@@ -44,19 +38,17 @@ const authSlice = createSlice({
 
 export const { setSession, setRegistrationSuccess } = authSlice.actions
 
-type ThunkDispatchAny = ThunkDispatch<unknown, unknown, UnknownAction>
-
 export const createSession =
   ({ id, name, email }: Omit<AuthUser, 'token'>) =>
-  (dispatch: ThunkDispatchAny) => {
+  (dispatch: Dispatch) => {
     dispatch(setSession(saveAuthUser({ id, name, email })))
   }
 
-export const restoreSession = () => (dispatch: ThunkDispatchAny) => {
+export const restoreSession = () => (dispatch: Dispatch) => {
   dispatch(setSession(getAuthUser()))
 }
 
-export const logout = () => (dispatch: ThunkDispatchAny) => {
+export const logout = () => (dispatch: Dispatch) => {
   try {
     clearAuthUser()
   } finally {
@@ -64,7 +56,7 @@ export const logout = () => (dispatch: ThunkDispatchAny) => {
   }
 }
 
-export const clearRegistrationSuccess = () => (dispatch: ThunkDispatchAny) => {
+export const clearRegistrationSuccess = () => (dispatch: Dispatch) => {
   dispatch(setRegistrationSuccess(false))
 }
 
