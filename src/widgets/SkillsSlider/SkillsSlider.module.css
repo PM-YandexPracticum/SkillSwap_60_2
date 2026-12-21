@@ -1,0 +1,67 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.track {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 324px;
+  display: flex;
+}
+
+.prevButton,
+.nextButton {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  top: 50%;
+  z-index: 2;
+  background-color: #e4e8df;
+}
+
+.prevButton {
+  left: 20px;
+}
+
+.nextButton {
+  right: 20px;
+}
+
+.prevButton:disabled,
+.nextButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 160px;
+  padding: 24px;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: #69735d;
+  text-align: center;
+}

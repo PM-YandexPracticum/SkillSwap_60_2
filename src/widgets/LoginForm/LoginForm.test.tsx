@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { LoginForm } from './LoginForm'
@@ -73,5 +73,53 @@ describe('LoginForm', () => {
     expect(screen.getByText('Проверьте email')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText(error)).toHaveAttribute('role', 'alert')
+  })
+
+  it('блокирует повторную отправку и поля на время асинхронного onSubmit', async () => {
+    const user = userEvent.setup()
+    let resolveSubmit!: () => void
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSubmit = resolve
+        }),
+    )
+
+    render(<LoginForm onSubmit={onSubmit} />)
+
+    await fillCredentials(user)
+    await user.click(screen.getByRole('button', { name: 'Войти' }))
+
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: /Вход/i })).toBeDisabled()
+
+    // повторный клик/Enter во время запроса не вызывает onSubmit снова
+    await user.click(screen.getByRole('button', { name: /Вход/i }))
+    await user.keyboard('{Enter}')
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+
+    // поля disabled — изменить нельзя
+    expect(screen.getByLabelText('Email')).toBeDisabled()
+    expect(screen.getByLabelText('Пароль')).toBeDisabled()
+
+    resolveSubmit()
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Войти' })).toBeEnabled()
+    })
+  })
+
+  it('разблокирует кнопку после ошибки onSubmit', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockRejectedValue(new Error('Не удалось войти'))
+
+    render(<LoginForm onSubmit={onSubmit} />)
+
+    await fillCredentials(user)
+    await user.click(screen.getByRole('button', { name: 'Войти' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Войти' })).toBeEnabled()
+    })
   })
 })

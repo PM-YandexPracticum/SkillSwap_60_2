@@ -1,9 +1,11 @@
-import { forwardRef } from 'react'
+import { forwardRef, type ReactNode } from 'react'
 import { Field, useField, type FieldProps } from '../Field/Field'
+import styles from '../Field/Field.module.css'
 
 export interface TextareaProps extends FieldProps {
   name?: string
   rows?: number
+  endAdornment?: ReactNode
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
@@ -19,6 +21,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           value={props.value}
           onChange={(event) => props.onChange(event.target.value)}
         />
+        {props.endAdornment && <span className={styles.icon}>{props.endAdornment}</span>}
       </Field>
     )
   },

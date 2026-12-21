@@ -1,72 +1,70 @@
 .page {
-  min-height: 100vh;
   display: flex;
-  align-items: center;
+  flex: 1;
+  align-items: flex-end;
   justify-content: center;
-  padding: var(--space-xl);
-  background-color: var(--color-bg);
+  padding: 48px 24px 84px;
+  background-color: var(--color-page-bg);
 }
 
 .content {
-  width: min(100%, 760px);
   display: flex;
+  width: min(100%, 460px);
   flex-direction: column;
   align-items: center;
+  color: #253017;
   text-align: center;
 }
 
 .image {
-  width: clamp(240px, 42vw, 440px);
-  max-height: 360px;
+  width: 100%;
+  height: auto;
+  margin-bottom: 40px;
   object-fit: contain;
-  margin-bottom: var(--space-xl);
 }
 
 .title {
-  margin-bottom: var(--space-md);
-  color: var(--color-text);
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.2;
+  margin-bottom: 4px;
+  font: 500 24px / 28px Jost, var(--font-sans);
+  letter-spacing: -0.011em;
 }
 
 .description {
-  max-width: 580px;
-  margin-bottom: var(--space-xl);
-  color: var(--color-text-secondary);
-  font-size: clamp(1rem, 1.5vw, 1.25rem);
-  line-height: 1.5;
+  margin-bottom: 32px;
+  font: 400 16px / 24px Roboto, var(--font-sans);
+  letter-spacing: 0.02em;
 }
 
 .actions {
-  width: 100%;
   display: flex;
-  justify-content: center;
-  gap: var(--space-md);
+  width: 100%;
+  gap: 24px;
 }
 
 .actions > button {
   flex: 1 1 0;
-  min-width: 220px;
+  min-width: 0;
+  font: 400 16px / 24px Roboto, var(--font-sans);
+  letter-spacing: 0.02em;
 }
 
 @media (width <= 640px) {
   .page {
-    padding: var(--space-lg) var(--space-md);
+    align-items: center;
+    padding: 32px 16px 48px;
   }
 
   .image {
-    width: min(100%, 320px);
-    margin-bottom: var(--space-lg);
+    margin-bottom: 24px;
   }
 
   .actions {
     flex-direction: column;
+    gap: 12px;
   }
 
   .actions > button {
     flex: none;
     width: 100%;
-    min-width: 0;
   }
 }

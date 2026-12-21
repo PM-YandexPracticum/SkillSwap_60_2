@@ -7,11 +7,20 @@ export interface InputProps extends FieldProps {
   name?: string
   autoComplete?: string
   endAdornment?: ReactNode
+  disabled?: boolean
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(props, ref) {
   const { field, control } = useField(props)
-  const { value, onChange, type = 'text', name, autoComplete, endAdornment } = props
+  const {
+    value,
+    onChange,
+    type = 'text',
+    name,
+    autoComplete,
+    endAdornment,
+    disabled,
+  } = props
 
   return (
     <Field {...field}>
@@ -23,6 +32,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
         autoComplete={autoComplete}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
       />
       {endAdornment && <span className={styles.icon}>{endAdornment}</span>}
     </Field>

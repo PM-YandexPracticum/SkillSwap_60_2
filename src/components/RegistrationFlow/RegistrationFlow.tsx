@@ -1,16 +1,17 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useDispatch } from 'react-redux'
 import { AuthIllustration } from '@/components/ui/AuthIllustration/AuthIllustration'
 import { AuthLayout } from '@/components/ui/AuthLayout/AuthLayout'
 import { StepIndicator } from '@/components/ui/StepIndicator/StepIndicator'
+import { getSubcategoriesByCategoryId } from '@/entities/categories/lib/categoryUtils'
+import { categories } from '@/entities/categories/model/categories'
 import { RegisterCredentialsStep } from '@/widgets/RegisterCredentialsStep/RegisterCredentialsStep'
-import {
-  RegisterProfileStep,
-  type RegisterProfileStepProps,
-} from '@/widgets/RegisterProfileStep'
-import {
-  RegisterSkillStep,
-  type RegisterSkillStepValue,
-} from '@/widgets/RegisterSkillStep'
+import { RegisterOfferPreview } from '@/widgets/RegisterOfferPreview'
+import { RegisterProfileStep, type RegisterProfileStepProps } from '@/widgets/RegisterProfileStep'
+import { RegisterSkillStep, type RegisterSkillStepValue } from '@/widgets/RegisterSkillStep'
+import { isEmailTaken } from '@/api/auth'
+import { registerUser } from '@/store/slices/authSlice/registerUser'
+import type { AppDispatch } from '@/store'
 import styles from './RegistrationFlow.module.css'
 import profileIllustration from '@/shared/assets/images/user info.svg'
 import skillIllustration from '@/shared/assets/images/school-board.svg'
@@ -23,7 +24,7 @@ type ProfileValues = Pick<
 >
 
 interface RegistrationFlowProps {
-  onComplete: () => void
+  onComplete?: () => void | Promise<void>
   profileImage?: string
   skillImage?: string
 }
@@ -49,9 +50,13 @@ export function RegistrationFlow({
   skillImage = skillIllustration,
 }: RegistrationFlowProps) {
   const [step, setStep] = useState<Step>(1)
+  const [preview, setPreview] = useState<{ category: string; subcategory: string } | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [emailError, setEmailError] = useState<string>()
+  const [passwordError, setPasswordError] = useState<string>()
   const [avatar, setAvatar] = useState<string>()
+  const [avatarFile, setAvatarFile] = useState<File>()
   const [profile, setProfile] = useState<ProfileValues>({
     name: '',
     birthDate: '',
@@ -68,6 +73,8 @@ export function RegistrationFlow({
     images: [],
   })
 
+  const dispatch = useDispatch<AppDispatch>()
+
   useEffect(() => {
     return () => {
       if (avatar) URL.revokeObjectURL(avatar)
@@ -78,6 +85,59 @@ export function RegistrationFlow({
     setProfile((current) => ({ ...current, [key]: value }))
   }
 
+  async function handleCredentialsNext() {
+    setEmailError(undefined)
+    setPasswordError(undefined)
+
+    try {
+      if (await isEmailTaken(email)) {
+        setEmailError('Email уже используется')
+        return
+      }
+    } catch {
+      setEmailError('Не удалось проверить email. Попробуйте ещё раз.')
+      return
+    }
+
+    setStep(2)
+  }
+
+  function openPreview() {
+    const category = categories.find(({ id }) => id === skill.categoryId)
+    const subcategory = getSubcategoriesByCategoryId(skill.categoryId).find(
+      ({ id }) => id === skill.subcategoryId,
+    )
+
+    if (skill.title.trim() && skill.description.trim() && category && subcategory) {
+      setPreview({ category: category.name, subcategory: subcategory.name })
+    }
+  }
+
+  async function handleConfirm() {
+    await dispatch(
+      registerUser({
+        email,
+        password,
+        profile: {
+          name: profile.name,
+          cityId: profile.cityId,
+          birthDate: profile.birthDate,
+          gender: profile.gender as 'male' | 'female' | 'other',
+          learningSubcategoryId: profile.learningSubcategoryId,
+          avatarUrl: avatarFile ?? avatar ?? undefined,
+        },
+        skill: {
+          title: skill.title,
+          subcategoryId: skill.subcategoryId,
+          description: skill.description,
+          imageUrls: skill.images,
+        },
+      }),
+    ).unwrap()
+
+    await onComplete?.()
+  }
+  
   let form: ReactNode
 
   switch (step) {
@@ -86,9 +146,17 @@ export function RegistrationFlow({
         <RegisterCredentialsStep
           email={email}
           password={password}
-          onEmailChange={setEmail}
-          onPasswordChange={setPassword}
-          onNext={() => setStep(2)}
+          onEmailChange={(value) => {
+            setEmail(value)
+            setEmailError(undefined)
+          }}
+          onPasswordChange={(value) => {
+            setPassword(value)
+            setPasswordError(undefined)
+          }}
+          emailError={emailError}
+          passwordError={passwordError}
+          onNext={handleCredentialsNext}
         />
       )
       break
@@ -98,7 +166,11 @@ export function RegistrationFlow({
         <RegisterProfileStep
           {...profile}
           avatar={avatar}
-          onAvatarChange={(file) => setAvatar(URL.createObjectURL(file))}
+          onAvatarChange={(file) => {
+            if (avatar) URL.revokeObjectURL(avatar)
+            setAvatarFile(file)
+            setAvatar(URL.createObjectURL(file))
+          }}
           onNameChange={(value) => updateProfile('name', value)}
           onBirthDateChange={(value) => updateProfile('birthDate', value)}
           onGenderChange={(value) => updateProfile('gender', value)}
@@ -117,7 +189,7 @@ export function RegistrationFlow({
           value={skill}
           onChange={setSkill}
           onBack={() => setStep(2)}
-          onComplete={onComplete}
+          onComplete={openPreview}
         />
       )
       break
@@ -132,6 +204,14 @@ export function RegistrationFlow({
         leftContent={form}
         rightContent={<AuthIllustration {...stepCopy[step]} image={image} />}
       />
+      {preview && (
+        <RegisterOfferPreview
+          skill={skill}
+          {...preview}
+          onClose={() => setPreview(null)}
+          onConfirm={handleConfirm}
+        />
+      )}
     </div>
   )
 }

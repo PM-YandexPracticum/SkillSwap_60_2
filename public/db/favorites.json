@@ -1,0 +1,54 @@
+[
+  {
+    "userId": "u1",
+    "favoriteIds": ["u2", "u3", "u5"]
+  },
+  {
+    "userId": "u2",
+    "favoriteIds": ["u1", "u5"]
+  },
+  {
+    "userId": "u3",
+    "favoriteIds": ["u1", "u2", "u4", "u6"]
+  },
+  {
+    "userId": "u4",
+    "favoriteIds": ["u1"]
+  },
+  {
+    "userId": "u5",
+    "favoriteIds": ["u1", "u2", "u3"]
+  },
+  {
+    "userId": "u6",
+    "favoriteIds": ["u1", "u3"]
+  },
+  {
+    "userId": "u7",
+    "favoriteIds": ["u2", "u4", "u5", "u8"]
+  },
+  {
+    "userId": "u8",
+    "favoriteIds": ["u1", "u3", "u5"]
+  },
+  {
+    "userId": "u9",
+    "favoriteIds": ["u1", "u2"]
+  },
+  {
+    "userId": "u10",
+    "favoriteIds": ["u2", "u3", "u4"]
+  },
+  {
+    "userId": "u11",
+    "favoriteIds": ["u1"]
+  },
+  {
+    "userId": "u12",
+    "favoriteIds": ["u2", "u3"]
+  },
+  {
+    "userId": "u13",
+    "favoriteIds": ["u1", "u2", "u5"]
+  }
+]

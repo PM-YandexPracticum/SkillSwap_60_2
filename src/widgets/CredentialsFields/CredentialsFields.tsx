@@ -17,6 +17,7 @@ interface CredentialsFieldsProps {
   passwordLabel?: string
   passwordPlaceholder?: string
   passwordHint?: string
+  disabled?: boolean
 }
 
 export const CredentialsFields = ({
@@ -31,15 +32,16 @@ export const CredentialsFields = ({
   passwordLabel = 'Пароль',
   passwordPlaceholder = 'Введите пароль',
   passwordHint,
+  disabled = false,
 }: CredentialsFieldsProps) => {
   return (
     <div className={styles.container}>
       {/* Кнопки */}
-      <Button variant="outline" size="form">
+      <Button variant="outline" size="form" disabled={disabled}>
         <img src={googleIcon} alt="Google" width={24} height={24} />
         Продолжить с Google
       </Button>
-      <Button variant="outline" size="form">
+      <Button variant="outline" size="form" disabled={disabled}>
         <img src={appleIcon} alt="Apple" width={24} height={24} />
         Продолжить с Apple
       </Button>
@@ -56,6 +58,7 @@ export const CredentialsFields = ({
           value={email}
           onChange={onEmailChange}
           error={emailError}
+          disabled={disabled}
         />
 
         <PasswordField
@@ -65,6 +68,7 @@ export const CredentialsFields = ({
           onChange={onPasswordChange}
           error={passwordError}
           hint={passwordHint}
+          disabled={disabled}
         />
       </div>
     </div>

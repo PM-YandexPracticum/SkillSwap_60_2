@@ -3,10 +3,11 @@ import styles from './ModalOverlay.module.css'
 
 export interface ModalOverlayProps {
   onClose: () => void
+  className?: string
   children: ReactNode
 }
 
-export const ModalOverlay = ({ onClose, children }: ModalOverlayProps) => {
+export const ModalOverlay = ({ onClose, className, children }: ModalOverlayProps) => {
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
       onClose()
@@ -14,7 +15,7 @@ export const ModalOverlay = ({ onClose, children }: ModalOverlayProps) => {
   }
 
   return (
-    <div className={styles.overlay} onClick={handleClick}>
+    <div className={[styles.overlay, className].filter(Boolean).join(' ')} onClick={handleClick}>
       {children}
     </div>
   )

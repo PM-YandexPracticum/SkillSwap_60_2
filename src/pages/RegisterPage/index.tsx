@@ -1,17 +1,12 @@
-import { useNavigate } from 'react-router-dom'
 import { RegistrationFlow } from '@/components/RegistrationFlow'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo/Logo'
 import crossIcon from '@/shared/assets/icons/cross.svg'
-import { ROUTES } from '@/shared/lib/constants'
 import styles from './RegisterPage.module.css'
+import { useCloseAuthPage } from '@/components/app/router/authNavigation'
 
 export default function RegisterPage() {
-  const navigate = useNavigate()
-
-  function handleComplete() {
-    window.alert('Регистрация завершена')
-  }
+  const handleClose = useCloseAuthPage()
 
   return (
     <div className={styles.page}>
@@ -21,7 +16,7 @@ export default function RegisterPage() {
           className={styles.closeButton}
           variant="outline"
           size="form"
-          onClick={() => navigate(ROUTES.HOME)}
+          onClick={handleClose}
         >
           Закрыть
           <img className={styles.closeIcon} src={crossIcon} alt="" />
@@ -29,7 +24,7 @@ export default function RegisterPage() {
       </header>
 
       <main className={styles.content}>
-        <RegistrationFlow onComplete={handleComplete} />
+        <RegistrationFlow />
       </main>
     </div>
   )

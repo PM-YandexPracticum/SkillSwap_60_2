@@ -74,6 +74,7 @@
   gap: 8px;
   width: 107px;
   height: 48px;
+  background: transparent;
 }
 
 .header .avatarWrapper {
