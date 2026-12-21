@@ -1,8 +1,9 @@
-import { createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit'
 import { clearAuthUser, getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
 import type { AuthUser } from '@/shared/types'
-import type { RootState } from '@/store'
 import { selectUserById } from '../usersSlice/usersSlice'
+import { createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit'
+import type { RootState } from '@/store'
+
 
 interface AuthState {
   session: AuthUser | null
