@@ -1,48 +1,54 @@
 import styles from './SkillAuthorCard.module.css'
+import { UserCardUI } from '@/components/ui/UserCard/UserCard'
 import { SkillAuthorCardProps } from './lib/types'
-import { normalizeTag } from './lib/skillAuthorCardUtils'
 
 export const SkillAuthorCard = ({
-  userCard,
+  id,
+  name,
+  avatarUrl,
+  location,
   about,
-  canTeach,
-  wantsToLearn,
+  teachSkills,
+  learnSubcategories,
   maxLearnTags = 2,
   className,
 }: SkillAuthorCardProps) => {
-  const learnTags = wantsToLearn.map(normalizeTag)
-  const visibleLearnTags = learnTags.slice(0, maxLearnTags)
-  const hiddenLearnCount = learnTags.length - visibleLearnTags.length
+  const visibleLearnTags = learnSubcategories.slice(0, maxLearnTags)
+  const hiddenLearnCount = learnSubcategories.length - visibleLearnTags.length
 
   return (
     <div className={[styles.card, className].filter(Boolean).join(' ')}>
-      <div className={styles.user}>{userCard}</div>
+      <UserCardUI
+        id={id}
+        name={name}
+        avatarUrl={avatarUrl}
+        location={location}
+        variant="profile"
+        className={styles.user}
+      />
 
       {about && <p className={styles.about}>{about}</p>}
 
-      {canTeach.length > 0 && (
+      {teachSkills.length > 0 && (
         <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Может научить:</h3>
+          <h3 className={styles.sectionTitle}>Может научить</h3>
           <ul className={styles.tags}>
-            {canTeach.map((raw) => {
-              const tag = normalizeTag(raw)
-              return (
-                <li key={tag.label} className={styles.tagTeach} data-category={tag.categoryId}>
-                  {tag.label}
-                </li>
-              )
-            })}
+            {teachSkills.map((tag) => (
+              <li key={tag.id} className={styles.tagTeach} data-category={tag.categoryId}>
+                {tag.name}
+              </li>
+            ))}
           </ul>
         </section>
       )}
 
-      {learnTags.length > 0 && (
+      {learnSubcategories.length > 0 && (
         <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Хочет научиться:</h3>
+          <h3 className={styles.sectionTitle}>Хочет научиться</h3>
           <ul className={styles.tags}>
             {visibleLearnTags.map((tag) => (
-              <li key={tag.label} className={styles.tagLearn} data-category={tag.categoryId}>
-                {tag.label}
+              <li key={tag.id} className={styles.tagLearn} data-category={tag.categoryId}>
+                {tag.name}
               </li>
             ))}
             {hiddenLearnCount > 0 && (

@@ -1,118 +1,103 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { SkillAuthorCard } from './SkillAuthorCard'
+import { SkillAuthorCard } from '@/widgets/SkillAuthorCard'
+import type { SkillTagItem } from '@/entities/categories/model/types'
+
+const teachSkills: SkillTagItem[] = [
+  { id: 'music-and-sound', name: 'Музыка и звук', categoryId: 'art' },
+]
+
+const learnSubcategories: SkillTagItem[] = [
+  { id: 'time-management', name: 'Тайм-менеджмент', categoryId: 'business' },
+  { id: 'mindfulness', name: 'Осознанность', categoryId: 'health' },
+]
 
 const renderCard = (props: Partial<React.ComponentProps<typeof SkillAuthorCard>> = {}) =>
   render(
     <SkillAuthorCard
-      userCard={<div data-testid="user-card">UserCard</div>}
+      id="u1"
+      name="Иван"
+      avatarUrl="/avatars/ivan.jpg"
+      location="Санкт-Петербург, 36 лет"
       about="Привет! Люблю ритм, кофе по утрам и людей, которые не боятся пробовать новое."
-      canTeach={[
-        { label: 'Музыка и звук', categoryId: 'art' },
-        { label: 'Видеомонтаж', categoryId: 'art' },
-      ]}
-      wantsToLearn={[
-        { label: 'Тайм-менеджмент', categoryId: 'business' },
-        { label: 'Медитация', categoryId: 'health' },
-      ]}
+      teachSkills={teachSkills}
+      learnSubcategories={learnSubcategories}
       {...props}
     />,
   )
 
 describe('SkillAuthorCard', () => {
   describe('базовый рендер', () => {
-    it('рендерит userCard', () => {
+    it('рендерит UserCardUI с именем и локацией', () => {
       renderCard()
-      expect(screen.getByTestId('user-card')).toBeInTheDocument()
+      expect(screen.getByText('Иван')).toBeInTheDocument()
+      expect(screen.getByText('Санкт-Петербург, 36 лет')).toBeInTheDocument()
     })
 
     it('рендерит about', () => {
       renderCard()
-      expect(
-        screen.getByText(
-          'Привет! Люблю ритм, кофе по утрам и людей, которые не боятся пробовать новое.',
-        ),
-      ).toBeInTheDocument()
+      expect(screen.getByText(/Привет! Люблю ритм/)).toBeInTheDocument()
     })
 
-    it('не рендерит about, если не передан', () => {
+    it('не рендерит about, если он не передан', () => {
       renderCard({ about: undefined })
       expect(screen.queryByText(/Привет! Люблю ритм/)).not.toBeInTheDocument()
     })
 
-    it('рендерит заголовки секций', () => {
+    it('рендерит оба заголовка', () => {
       renderCard()
-      expect(screen.getByText('Может научить:')).toBeInTheDocument()
-      expect(screen.getByText('Хочет научиться:')).toBeInTheDocument()
+      expect(screen.getByText('Может научить')).toBeInTheDocument()
+      expect(screen.getByText('Хочет научиться')).toBeInTheDocument()
     })
   })
 
-  describe('canTeach', () => {
-    it('рендерит теги', () => {
+  describe('teachSkills', () => {
+    it('рендерит теги по name', () => {
       renderCard()
       expect(screen.getByText('Музыка и звук')).toBeInTheDocument()
-      expect(screen.getByText('Видеомонтаж')).toBeInTheDocument()
     })
 
     it('проставляет data-category', () => {
-      renderCard({
-        canTeach: [{ label: 'Музыка и звук', categoryId: 'art' }],
-      })
+      renderCard()
       expect(screen.getByText('Музыка и звук')).toHaveAttribute('data-category', 'art')
     })
 
-    it('поддерживает строки как SkillTag', () => {
-      renderCard({ canTeach: ['Строковый тег'] })
-      expect(screen.getByText('Строковый тег')).toBeInTheDocument()
-    })
-
-    it('не рендерит секцию, если массив пуст', () => {
-      renderCard({ canTeach: [] })
-      expect(screen.queryByText('Может научить:')).not.toBeInTheDocument()
+    it('не рендерит секцию при пустом массиве', () => {
+      renderCard({ teachSkills: [] })
+      expect(screen.queryByText('Может научить')).not.toBeInTheDocument()
     })
   })
 
-  describe('wantsToLearn', () => {
-    it('рендерит теги', () => {
+  describe('learnSubcategories', () => {
+    it('рендерит теги по name', () => {
       renderCard()
       expect(screen.getByText('Тайм-менеджмент')).toBeInTheDocument()
-      expect(screen.getByText('Медитация')).toBeInTheDocument()
+      expect(screen.getByText('Осознанность')).toBeInTheDocument()
     })
 
     it('проставляет data-category', () => {
-      renderCard({
-        wantsToLearn: [{ label: 'Медитация', categoryId: 'health' }],
-      })
-      expect(screen.getByText('Медитация')).toHaveAttribute('data-category', 'health')
+      renderCard()
+      expect(screen.getByText('Осознанность')).toHaveAttribute('data-category', 'health')
     })
 
-    it('поддерживает строки', () => {
-      renderCard({ wantsToLearn: ['Строковый тег'] })
-      expect(screen.getByText('Строковый тег')).toBeInTheDocument()
-    })
-
-    it('не рендерит секцию, если массив пуст', () => {
-      renderCard({ wantsToLearn: [] })
-      expect(screen.queryByText('Хочет научиться:')).not.toBeInTheDocument()
+    it('не рендерит секцию при пустом массиве', () => {
+      renderCard({ learnSubcategories: [] })
+      expect(screen.queryByText('Хочет научиться')).not.toBeInTheDocument()
     })
 
     it('показывает все теги, если их <= maxLearnTags', () => {
-      renderCard({
-        wantsToLearn: [{ label: 'Тег 1' }, { label: 'Тег 2' }],
-      })
-      expect(screen.getByText('Тег 1')).toBeInTheDocument()
-      expect(screen.getByText('Тег 2')).toBeInTheDocument()
+      renderCard()
       expect(screen.queryByText(/^\+\d+$/)).not.toBeInTheDocument()
     })
 
     it('показывает первые 2 и +N при превышении', () => {
       renderCard({
-        wantsToLearn: [
-          { label: 'Тег 1' },
-          { label: 'Тег 2' },
-          { label: 'Тег 3' },
-          { label: 'Тег 4' },
-          { label: 'Тег 5' },
+        learnSubcategories: [
+          { id: '1', name: 'Тег 1', categoryId: 'art' },
+          { id: '2', name: 'Тег 2', categoryId: 'art' },
+          { id: '3', name: 'Тег 3', categoryId: 'art' },
+          { id: '4', name: 'Тег 4', categoryId: 'art' },
+          { id: '5', name: 'Тег 5', categoryId: 'art' },
         ],
       })
       expect(screen.getByText('Тег 1')).toBeInTheDocument()
@@ -124,16 +109,23 @@ describe('SkillAuthorCard', () => {
     it('учитывает maxLearnTags', () => {
       renderCard({
         maxLearnTags: 1,
-        wantsToLearn: [{ label: 'Тег 1' }, { label: 'Тег 2' }, { label: 'Тег 3' }],
+        learnSubcategories: [
+          { id: '1', name: 'Тег 1', categoryId: 'art' },
+          { id: '2', name: 'Тег 2', categoryId: 'art' },
+        ],
       })
       expect(screen.getByText('Тег 1')).toBeInTheDocument()
       expect(screen.queryByText('Тег 2')).not.toBeInTheDocument()
-      expect(screen.getByText('+2')).toBeInTheDocument()
+      expect(screen.getByText('+1')).toBeInTheDocument()
     })
 
     it('+N имеет aria-label', () => {
       renderCard({
-        wantsToLearn: [{ label: 'Тег 1' }, { label: 'Тег 2' }, { label: 'Тег 3' }],
+        learnSubcategories: [
+          { id: '1', name: 'Тег 1', categoryId: 'art' },
+          { id: '2', name: 'Тег 2', categoryId: 'art' },
+          { id: '3', name: 'Тег 3', categoryId: 'art' },
+        ],
       })
       expect(screen.getByLabelText('Ещё 1')).toHaveTextContent('+1')
     })
