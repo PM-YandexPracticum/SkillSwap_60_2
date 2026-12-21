@@ -1,16 +1,72 @@
 import type { Middleware } from '@reduxjs/toolkit'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import type { SwapRequest } from '@/shared/types'
+import type { RootState } from '@/store'
+import { setSession } from '../slices/authSlice/authSlice'
+import {
+  addNotification,
+  clearNotifications,
+  markAllAsRead,
+  setNotifications,
+  type Notification,
+} from '../slices/notificationsSlice'
+import { addRequest, setRequests, updateRequestStatus } from '../slices/requestsSlice'
+
+function readList<T>(key: string): T[] {
+  try {
+    const raw = localStorage.getItem(key)
+    const value: unknown = raw === null ? [] : JSON.parse(raw)
+
+    return Array.isArray(value) ? (value as T[]) : []
+  } catch {
+    return []
+  }
+}
+
+function saveList(key: string, value: unknown[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (error) {
+    console.error('Не удалось сохранить данные обмена', error)
+  }
+}
 
 export const localStorageMiddleware: Middleware = (store) => (next) => (action) => {
+  const before = store.getState() as RootState
   const result = next(action)
-  const state = store.getState() as {
-    auth: { session: { id: string } | null }
-    requests: { requests: unknown[] }
-    notifications: { notifications: unknown[] }
+  const after = store.getState() as RootState
+  const userId = after.auth.session?.id
+
+  if (setSession.match(action)) {
+    if (userId !== before.auth.session?.id) {
+      store.dispatch(
+        setRequests(userId ? readList<SwapRequest>(`${LOCAL_STORAGE_KEYS.REQUESTS}_${userId}`) : []),
+      )
+      store.dispatch(
+        setNotifications(
+          userId ? readList<Notification>(`${LOCAL_STORAGE_KEYS.NOTIFICATIONS}_${userId}`) : [],
+        ),
+      )
+    }
+
+    return result
   }
-  const userId = state.auth.session?.id
-  if (userId) {
-    localStorage.setItem(`skillswap_requests_${userId}`, JSON.stringify(state.requests.requests))
-    localStorage.setItem(`skillswap_notifications_${userId}`, JSON.stringify(state.notifications.notifications))
+
+  if (!userId) return result
+
+  if (
+    (addRequest.match(action) || updateRequestStatus.match(action)) &&
+    before.requests !== after.requests
+  ) {
+    saveList(`${LOCAL_STORAGE_KEYS.REQUESTS}_${userId}`, after.requests.requests)
   }
+
+  if (
+    (addNotification.match(action) || markAllAsRead.match(action) || clearNotifications.match(action)) &&
+    before.notifications !== after.notifications
+  ) {
+    saveList(`${LOCAL_STORAGE_KEYS.NOTIFICATIONS}_${userId}`, after.notifications.notifications)
+  }
+
   return result
 }
