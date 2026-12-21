@@ -1,0 +1,10 @@
+.profilePage {
+  padding: 32px 36px 60px;
+}
+
+.ProfileContainer {
+  display: flex;
+  gap: 24px;
+  max-width: 1440px;
+  margin-inline: auto;
+}

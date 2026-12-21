@@ -5,7 +5,7 @@ import styles from './Avatar.module.css'
 export interface AvatarProps {
   src?: string | null
   alt?: string
-  size?: 'small' | 'large'
+  size?: 'small' | 'medium' | 'large'
 }
 
 function AvatarImage({ src, alt = 'Аватар пользователя', size = 'small' }: AvatarProps) {

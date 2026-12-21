@@ -55,7 +55,7 @@ export function ProfileDetailsForm({
         }
       />
 
-      <Button type="submit" className={styles.saveButton}>
+      <Button type="submit" className={styles.saveButton} size="form">
         Сохранить
       </Button>
     </form>
