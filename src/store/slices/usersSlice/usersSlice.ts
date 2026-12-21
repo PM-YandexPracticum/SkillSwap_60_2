@@ -28,6 +28,14 @@ const usersSlice = createSlice({
     addUser(state, action: PayloadAction<User>) {
       state.items.push(action.payload)
     },
+    updateUser(state, action: PayloadAction<User>) {
+      const index = state.items.findIndex((user) => user.id === action.payload.id)
+      if (index >= 0) {
+        state.items[index] = action.payload
+      } else {
+        state.items.push(action.payload)
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -52,7 +60,7 @@ const usersSlice = createSlice({
   },
 })
 
-export const { addUser } = usersSlice.actions
+export const { addUser, updateUser } = usersSlice.actions
 
 export const { selectUsers, selectUserById, selectUsersStatus, selectUsersError } =
   usersSlice.selectors

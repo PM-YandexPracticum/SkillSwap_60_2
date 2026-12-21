@@ -44,6 +44,12 @@ export const createSession =
     dispatch(setSession(saveAuthUser({ id, name, email })))
   }
 
+export const updateSession =
+  ({ id, name, email }: Omit<AuthUser, 'token'>) =>
+  (dispatch: Dispatch) => {
+    dispatch(setSession(saveAuthUser({ id, name, email })))
+  }
+
 export const restoreSession = () => (dispatch: Dispatch) => {
   dispatch(setSession(getAuthUser()))
 }

@@ -6,22 +6,25 @@ interface AvatarPickerProps {
   image?: string | null
   variant?: 'registration' | 'profile'
   onChange: (file: File) => void
+  disabled?: boolean
 }
 
 export const AvatarPicker = ({
-    image,
-    variant = 'registration',
-    onChange,
-  }: AvatarPickerProps) => {
+  image,
+  variant = 'registration',
+  onChange,
+  disabled = false,
+}: AvatarPickerProps) => {
   const isProfile = variant === 'profile'
   const fileInputRef = useRef<HTMLInputElement>(null)
-  // Клик по кнопке открывает скрытый инпут
+
   const handleButtonClick = () => {
+    if (disabled) return
     fileInputRef.current?.click()
   }
 
-  // Когда пользователь выбрал файл
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return
     const file = e.target.files?.[0]
     if (file) {
       onChange(file)
@@ -31,15 +34,14 @@ export const AvatarPicker = ({
 
   return (
     <div className={isProfile ? `${styles.container} ${styles.profile}` : styles.container}>
-      {/* Аватар (заглушка или картинка) */}
       <Avatar src={image} alt="Аватар" size={isProfile ? 'large' : 'medium'} />
 
-      {/* Кнопка добавления */}
       <button
         type="button"
         className={styles.addButton}
         onClick={handleButtonClick}
         aria-label="Выбрать аватар"
+        disabled={disabled}
       >
         <svg
           width={isProfile ? 24 : 16}
@@ -57,13 +59,13 @@ export const AvatarPicker = ({
         </svg>
       </button>
 
-      {/* Скрытый инпут для выбора файла */}
       <input
         type="file"
         ref={fileInputRef}
         onChange={handleFileChange}
         style={{ display: 'none' }}
         accept="image/*"
+        disabled={disabled}
       />
     </div>
   )

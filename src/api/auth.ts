@@ -1,8 +1,9 @@
 import { fetchUsers } from '@/entities/user'
 import type { Skill, User } from '@/shared/types'
-import { fetchCredentials } from './credentials'
+import { fetchCredentials, saveCredentialUpdate } from './credentials'
 import { prepareImageUrl } from './images'
 import { readRegistrations, saveRegistration } from './registrationStorage'
+import { saveUserUpdate } from './users'
 
 export interface RegisterUserData {
   email: User['email']
@@ -15,6 +16,21 @@ export interface RegisterUserData {
     imageUrls?: (string | File)[]
   }
 }
+
+export interface UpdateUserData {
+  id: User['id']
+  email: User['email']
+  name: User['name']
+  birthDate: User['birthDate']
+  gender: User['gender']
+  cityId: User['cityId']
+  aboutMe: User['aboutMe']
+  avatarUrl?: User['avatarUrl'] | File
+  newPassword?: string
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const MIN_PASSWORD_LENGTH = 8
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
@@ -94,4 +110,52 @@ export async function registerUserApi(
   saveRegistration({ user, skill, credentials: { userId: user.id, password: data.password } })
 
   return { user, skill }
+}
+
+export async function updateUserApi(data: UpdateUserData): Promise<User> {
+  const normalizedEmail = normalizeEmail(data.email)
+
+  if (!EMAIL_RE.test(normalizedEmail)) {
+    throw new Error('Некорректный email')
+  }
+
+  const users = await fetchUsers()
+
+  const takenByOther = users.some(
+    (user) => user.id !== data.id && normalizeEmail(user.email) === normalizedEmail,
+  )
+  if (takenByOther) {
+    throw new Error('Email уже используется')
+  }
+
+  if (data.newPassword !== undefined && data.newPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new Error('Пароль должен содержать не менее 8 знаков')
+  }
+
+  const existing = users.find((user) => user.id === data.id)
+  if (!existing) {
+    throw new Error('Пользователь не найден')
+  }
+
+  const avatarUrl =
+    data.avatarUrl == null ? null : await prepareImageUrl(data.avatarUrl)
+
+  const updated: User = {
+    ...existing,
+    name: data.name,
+    email: normalizedEmail,
+    birthDate: data.birthDate,
+    gender: data.gender,
+    cityId: data.cityId,
+    aboutMe: data.aboutMe,
+    avatarUrl,
+  }
+
+  saveUserUpdate(updated)
+
+  if (data.newPassword !== undefined) {
+    saveCredentialUpdate({ userId: updated.id, password: data.newPassword })
+  }
+
+  return updated
 }
