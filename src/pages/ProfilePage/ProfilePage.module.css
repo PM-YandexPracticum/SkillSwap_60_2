@@ -1,0 +1,5 @@
+.ProfileContainer { 
+    display: flex;
+    margin: 32px 36px 60px;
+    gap: 24px;
+}

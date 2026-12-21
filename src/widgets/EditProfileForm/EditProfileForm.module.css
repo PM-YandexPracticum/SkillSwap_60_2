@@ -1,0 +1,8 @@
+.EditProfileForm { 
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    background-color: #fff;
+    padding: 60px;
+    border-radius: 24px 24px 0 0;
+}

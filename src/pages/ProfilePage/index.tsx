@@ -1,9 +1,13 @@
-// TODO: реализовать страницу ProfilePage
+import {ProfileSidebar} from '../../widgets/ProfileSidebar/ProfileSidebar';
+import {EditProfileForm} from '../../widgets/EditProfileForm/EditProfileForm';
+import styles from './ProfilePage.module.css';
 export default function ProfilePage() {
   return (
     <main>
-      <h1>ProfilePage</h1>
-      <p>Страница в разработке</p>
+      <div className={styles.ProfileContainer}>
+      <ProfileSidebar />
+      <EditProfileForm />
+      </div>
     </main>
   )
 }
