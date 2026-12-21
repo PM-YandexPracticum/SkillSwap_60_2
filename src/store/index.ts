@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit'
 import { skillsReducer } from '@/store/slices/skillsSlice'
 import authReducer from './slices/authSlice/authSlice'
 import usersReducer from './slices/usersSlice/usersSlice'
+import { favoritesReducer } from './slices/favoritesSlice/favoritesSlice'
 import { requestsReducer } from './slices/requestsSlice'
 import { notificationsReducer } from './slices/notificationsSlice'
 import { localStorageMiddleware } from './middleware/localStorageMiddleware'
@@ -12,8 +13,8 @@ export const store = configureStore({
   reducer: {
     skills: skillsReducer,
     users: usersReducer,
-    // skills: skillsReducer,
     auth: authReducer,
+    favorites: favoritesReducer,
     requests: requestsReducer,
     notifications: notificationsReducer,
   },

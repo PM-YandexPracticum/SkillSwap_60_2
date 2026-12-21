@@ -1,5 +1,6 @@
 import { fetchUsers } from '@/entities/user'
 import type { Skill, User } from '@/shared/types'
+import { fetchCredentials } from './credentials'
 import { prepareImageUrl } from './images'
 import { readRegistrations, saveRegistration } from './registrationStorage'
 
@@ -33,6 +34,26 @@ export async function isEmailTaken(email: string): Promise<boolean> {
   }
 
   return false
+}
+
+export async function loginUserApi(email: string, password: string): Promise<User> {
+  const normalized = normalizeEmail(email)
+
+  const users = await fetchUsers()
+  const user = users.find((item) => normalizeEmail(item.email) === normalized)
+
+  if (!user) {
+    throw new Error('Неверный email или пароль')
+  }
+
+  const credentials = await fetchCredentials()
+  const record = credentials.find((item) => item.userId === user.id)
+
+  if (!record || record.password !== password) {
+    throw new Error('Неверный email или пароль')
+  }
+
+  return user
 }
 
 export async function registerUserApi(

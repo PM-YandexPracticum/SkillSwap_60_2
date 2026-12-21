@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
-import { registerUserApi, type RegisterUserData } from './auth'
+import { loginUserApi, registerUserApi, type RegisterUserData } from './auth'
 import { fetchCredentials } from './credentials'
 import { fetchSkillById, fetchSkills } from './skills'
 import { fetchUserById, fetchUsers } from './users'
@@ -142,5 +142,52 @@ describe('registration storage', () => {
     await expect(fetchUsers()).resolves.toEqual([existing.user])
     await expect(fetchSkills()).resolves.toEqual([existing.skill])
     await expect(fetchCredentials()).resolves.toHaveLength(1)
+  })
+})
+
+describe('loginUserApi', () => {
+  const mockUser = {
+    id: 'u1',
+    name: 'Иван',
+    email: 'ivan@example.com',
+    cityId: 'moscow',
+    birthDate: '1990-01-01',
+    gender: 'male',
+    avatarUrl: null,
+    aboutMe: '',
+    learningSubcategoryIds: [],
+    createdAt: '2026-01-01T00:00:00.000Z',
+  }
+
+  it('логинит мокового пользователя, нормализуя email', async () => {
+    mockDatabase['/db/users.json'] = [mockUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'secret123' }]
+
+    const user = await loginUserApi('  IVAN@example.com ', 'secret123')
+    expect(user.id).toBe('u1')
+  })
+
+  it('логинит локально зарегистрированного пользователя', async () => {
+    const { user } = await registerUserApi(registration)
+    const logged = await loginUserApi(registration.email, registration.password)
+    expect(logged.id).toBe(user.id)
+  })
+
+  it('бросает ошибку при неверном пароле', async () => {
+    mockDatabase['/db/users.json'] = [mockUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'correct' }]
+
+    await expect(loginUserApi('ivan@example.com', 'wrong')).rejects.toThrow(
+      'Неверный email или пароль',
+    )
+  })
+
+  it('бросает ошибку при несуществующем email', async () => {
+    mockDatabase['/db/users.json'] = []
+    mockDatabase['/db/credentials.json'] = []
+
+    await expect(loginUserApi('unknown@example.com', '12345678')).rejects.toThrow(
+      'Неверный email или пароль',
+    )
   })
 })

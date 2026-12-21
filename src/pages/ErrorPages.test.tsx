@@ -3,8 +3,10 @@ import { configureStore } from '@reduxjs/toolkit'
 import { Provider } from 'react-redux'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRouter } from '@/components/app/providers/RouterProvider'
+import { AppInitializer } from '@/components/app/providers/AppInitializer'
 import auth from '@/store/slices/authSlice/authSlice'
 import users from '@/store/slices/usersSlice/usersSlice'
+import { skillsReducer } from '@/store/slices/skillsSlice'
 import { fetchUsers } from '@/api/users'
 import { getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
 import type { User } from '@/shared/types'
@@ -12,12 +14,17 @@ import illustration404 from '@/shared/assets/images/error-404.svg'
 import illustration500 from '@/shared/assets/images/error-500.svg'
 
 vi.mock('@/api/users', () => ({ fetchUsers: vi.fn() }))
+vi.mock('@/api/skills', () => ({ fetchSkills: vi.fn().mockResolvedValue([]) }))
 
 function renderRouter() {
-  const store = configureStore({ reducer: { auth, users } })
+  const store = configureStore({
+    reducer: { auth, users, skills: skillsReducer },
+  })
   render(
     <Provider store={store}>
-      <AppRouter />
+      <AppInitializer>
+        <AppRouter />
+      </AppInitializer>
     </Provider>,
   )
   return store

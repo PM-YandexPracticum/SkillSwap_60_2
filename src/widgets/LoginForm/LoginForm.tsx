@@ -9,7 +9,7 @@ export interface LoginCredentials {
 }
 
 export interface LoginFormProps {
-  onSubmit: (credentials: LoginCredentials) => void
+  onSubmit: (credentials: LoginCredentials) => void | Promise<void>
   emailError?: string
   passwordError?: string
   error?: string
@@ -18,10 +18,20 @@ export interface LoginFormProps {
 export function LoginForm({ onSubmit, emailError, passwordError, error }: LoginFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onSubmit({ email, password })
+    if (isSubmitting) return
+
+    setIsSubmitting(true)
+    try {
+      await onSubmit({ email, password })
+    } catch {
+      // ошибку показывает LoginPage через пропс error
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -30,15 +40,31 @@ export function LoginForm({ onSubmit, emailError, passwordError, error }: LoginF
         <CredentialsFields
           email={email}
           password={password}
-          onEmailChange={setEmail}
-          onPasswordChange={setPassword}
+          onEmailChange={(value) => {
+            if (isSubmitting) return
+            setEmail(value)
+          }}
+          onPasswordChange={(value) => {
+            if (isSubmitting) return
+            setPassword(value)
+          }}
           emailError={emailError}
           passwordError={passwordError}
+          disabled={isSubmitting}
         />
-        {error && <p className={styles.error} role="alert">{error}</p>}
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
       </div>
-      <Button className={styles.submit} variant="primary" type="submit">
-        Войти
+      <Button
+        className={styles.submit}
+        variant="primary"
+        type="submit"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? 'Вход…' : 'Войти'}
       </Button>
     </form>
   )
