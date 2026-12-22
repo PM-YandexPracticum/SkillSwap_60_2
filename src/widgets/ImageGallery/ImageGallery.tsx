@@ -12,10 +12,6 @@ export interface ImageGalleryProps {
 export const ImageGallery = ({ images, onImageChange }: ImageGalleryProps) => {
   const [currentIndex, setCurrentIndex] = useState(0)
 
-  if (images.length === 0) {
-    return null
-  }
-
   const isSingleImage = images.length === 1
 
   const handleImageChange = (index: number) => {
@@ -39,10 +35,13 @@ export const ImageGallery = ({ images, onImageChange }: ImageGalleryProps) => {
 
   // какие миниатюры показывать
   const getVisibleThumbnails = () => {
-    return images
-      .map((url, index) => ({ url, index }))
-      .filter(({ index }) => index !== currentIndex)
-      .slice(0, 3)
+    const thumbnails = []
+    for (let i = 0; i < images.length; i++) {
+      if (i === currentIndex) continue
+      thumbnails.push({ url: images[i], index: i })
+      if (thumbnails.length === 3) break
+    }
+    return thumbnails
   }
 
   const visibleThumbnails = getVisibleThumbnails()
@@ -67,7 +66,7 @@ export const ImageGallery = ({ images, onImageChange }: ImageGalleryProps) => {
           <>
             <IconButton
               icon={<img src={ArrowRight} alt="" />}
-              ariaLabel="Предыдущее изображение"
+              ariaLabel="Cледующее изображение"
               onClick={handlePrev}
               disabled={currentIndex === 0}
               variant="soft"
@@ -76,7 +75,7 @@ export const ImageGallery = ({ images, onImageChange }: ImageGalleryProps) => {
             />
             <IconButton
               icon={<img src={ArrowLeft} alt="" />}
-              ariaLabel="Следующее изображение"
+              ariaLabel="Предыдущее изображение"
               onClick={handleNext}
               disabled={currentIndex === images.length - 1}
               variant="soft"
