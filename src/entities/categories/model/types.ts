@@ -8,3 +8,18 @@ export interface SubCategory {
   name: string
   categoryId: string
 }
+
+export type CategoryId =
+  | 'business'
+  | 'art'
+  | 'languages'
+  | 'education'
+  | 'home'
+  | 'health'
+  | (string & {})
+
+export interface SkillTagItem {
+  id: string
+  name: string
+  categoryId: CategoryId
+}

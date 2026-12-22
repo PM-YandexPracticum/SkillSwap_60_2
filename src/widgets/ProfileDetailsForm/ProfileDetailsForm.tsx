@@ -11,7 +11,9 @@ export type ProfileDetailsFormSubmitData = ProfileDetailsValue & {
 
 export interface ProfileDetailsFormProps {
   initialValue?: ProfileDetailsValue
-  onSubmit: (data: ProfileDetailsFormSubmitData) => void
+  onSubmit: (data: ProfileDetailsFormSubmitData) => void | Promise<void>
+  error?: string
+  disabled?: boolean
 }
 
 const defaultValues: ProfileDetailsValue = {
@@ -26,12 +28,15 @@ const defaultValues: ProfileDetailsValue = {
 export function ProfileDetailsForm({
   initialValue = defaultValues,
   onSubmit,
+  error,
+  disabled = false,
 }: ProfileDetailsFormProps) {
   const [value, setValue] = useState<ProfileDetailsValue>(initialValue)
   const [newPassword, setNewPassword] = useState('')
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (disabled) return
 
     const submitData: ProfileDetailsFormSubmitData = { ...value }
 
@@ -39,7 +44,11 @@ export function ProfileDetailsForm({
       submitData.newPassword = newPassword
     }
 
-    onSubmit(submitData)
+    try {
+      await onSubmit(submitData)
+    } catch {
+      // ошибка отображается через пропс error
+    }
   }
 
   return (
@@ -55,7 +64,13 @@ export function ProfileDetailsForm({
         }
       />
 
-      <Button type="submit" className={styles.saveButton}>
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      <Button type="submit" className={styles.saveButton} size="form" disabled={disabled}>
         Сохранить
       </Button>
     </form>

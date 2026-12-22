@@ -13,8 +13,11 @@
 }
 
 .SidebarList {
-    display: flex;
-    gap: 8px;
-    flex-direction: column;
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }

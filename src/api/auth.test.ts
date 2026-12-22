@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
-import { registerUserApi, type RegisterUserData } from './auth'
+import {
+  loginUserApi,
+  registerUserApi,
+  updateUserApi,
+  type RegisterUserData,
+} from './auth'
 import { fetchCredentials } from './credentials'
 import { fetchSkillById, fetchSkills } from './skills'
 import { fetchUserById, fetchUsers } from './users'
@@ -142,5 +147,183 @@ describe('registration storage', () => {
     await expect(fetchUsers()).resolves.toEqual([existing.user])
     await expect(fetchSkills()).resolves.toEqual([existing.skill])
     await expect(fetchCredentials()).resolves.toHaveLength(1)
+  })
+})
+
+describe('loginUserApi', () => {
+  const mockUser = {
+    id: 'u1',
+    name: 'Иван',
+    email: 'ivan@example.com',
+    cityId: 'moscow',
+    birthDate: '1990-01-01',
+    gender: 'male',
+    avatarUrl: null,
+    aboutMe: '',
+    learningSubcategoryIds: [],
+    createdAt: '2026-01-01T00:00:00.000Z',
+  }
+
+  it('логинит мокового пользователя, нормализуя email', async () => {
+    mockDatabase['/db/users.json'] = [mockUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'secret123' }]
+
+    const user = await loginUserApi('  IVAN@example.com ', 'secret123')
+    expect(user.id).toBe('u1')
+  })
+
+  it('логинит локально зарегистрированного пользователя', async () => {
+    const { user } = await registerUserApi(registration)
+    const logged = await loginUserApi(registration.email, registration.password)
+    expect(logged.id).toBe(user.id)
+  })
+
+  it('бросает ошибку при неверном пароле', async () => {
+    mockDatabase['/db/users.json'] = [mockUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'correct' }]
+
+    await expect(loginUserApi('ivan@example.com', 'wrong')).rejects.toThrow(
+      'Неверный email или пароль',
+    )
+  })
+
+  it('бросает ошибку при несуществующем email', async () => {
+    mockDatabase['/db/users.json'] = []
+    mockDatabase['/db/credentials.json'] = []
+
+    await expect(loginUserApi('unknown@example.com', '12345678')).rejects.toThrow(
+      'Неверный email или пароль',
+    )
+  })
+})
+
+describe('updateUserApi', () => {
+  const baseUser = {
+    id: 'u1',
+    name: 'Иван',
+    email: 'ivan@example.com',
+    cityId: 'moscow',
+    birthDate: '1990-01-01',
+    gender: 'male' as const,
+    avatarUrl: null,
+    aboutMe: '',
+    learningSubcategoryIds: [],
+    createdAt: '2026-01-01T00:00:00.000Z',
+  }
+
+  it('сохраняет обновления профиля мокового пользователя', async () => {
+    mockDatabase['/db/users.json'] = [baseUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'old-password' }]
+
+    const updated = await updateUserApi({
+      id: 'u1',
+      email: 'new@example.com',
+      name: 'Новое имя',
+      birthDate: '1991-02-02',
+      gender: 'male',
+      cityId: 'kazan',
+      aboutMe: 'Новое описание',
+    })
+
+    expect(updated.name).toBe('Новое имя')
+    expect(updated.email).toBe('new@example.com')
+
+    const users = await fetchUsers()
+    expect(users.find((u) => u.id === 'u1')?.name).toBe('Новое имя')
+  })
+
+  it('позволяет оставить свой email', async () => {
+    mockDatabase['/db/users.json'] = [baseUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'old-password' }]
+
+    const updated = await updateUserApi({
+      id: 'u1',
+      email: 'ivan@example.com',
+      name: 'Иван',
+      birthDate: baseUser.birthDate,
+      gender: baseUser.gender,
+      cityId: baseUser.cityId,
+      aboutMe: '',
+    })
+
+    expect(updated.email).toBe('ivan@example.com')
+  })
+
+  it('бросает ошибку при занятом email другого пользователя', async () => {
+    mockDatabase['/db/users.json'] = [
+      baseUser,
+      { ...baseUser, id: 'u2', email: 'other@example.com' },
+    ]
+    mockDatabase['/db/credentials.json'] = []
+
+    await expect(
+      updateUserApi({
+        id: 'u1',
+        email: 'other@example.com',
+        name: 'Иван',
+        birthDate: baseUser.birthDate,
+        gender: baseUser.gender,
+        cityId: baseUser.cityId,
+        aboutMe: '',
+      }),
+    ).rejects.toThrow('Email уже используется')
+  })
+
+  it('бросает ошибку при коротком новом пароле', async () => {
+    mockDatabase['/db/users.json'] = [baseUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'old-password' }]
+
+    await expect(
+      updateUserApi({
+        id: 'u1',
+        email: baseUser.email,
+        name: baseUser.name,
+        birthDate: baseUser.birthDate,
+        gender: baseUser.gender,
+        cityId: baseUser.cityId,
+        aboutMe: '',
+        newPassword: '123',
+      }),
+    ).rejects.toThrow('Пароль должен содержать не менее 8 знаков')
+  })
+
+  it('обновляет пароль, после чего можно войти с новым', async () => {
+    mockDatabase['/db/users.json'] = [baseUser]
+    mockDatabase['/db/credentials.json'] = [{ userId: 'u1', password: 'old-password' }]
+
+    await updateUserApi({
+      id: 'u1',
+      email: baseUser.email,
+      name: baseUser.name,
+      birthDate: baseUser.birthDate,
+      gender: baseUser.gender,
+      cityId: baseUser.cityId,
+      aboutMe: '',
+      newPassword: 'new-password',
+    })
+
+    const credentials = await fetchCredentials()
+    expect(credentials.find((c) => c.userId === 'u1')?.password).toBe('new-password')
+
+    const logged = await loginUserApi(baseUser.email, 'new-password')
+    expect(logged.id).toBe('u1')
+  })
+
+  it('сохраняет обновления локально зарегистрированного пользователя', async () => {
+    const { user } = await registerUserApi(registration)
+
+    const updated = await updateUserApi({
+      id: user.id,
+      email: user.email,
+      name: 'Мария Обновлённая',
+      birthDate: user.birthDate,
+      gender: user.gender,
+      cityId: 'kazan',
+      aboutMe: 'Новое описание',
+    })
+
+    expect(updated.name).toBe('Мария Обновлённая')
+    const users = await fetchUsers()
+    expect(users.find((u) => u.id === user.id)?.name).toBe('Мария Обновлённая')
   })
 })

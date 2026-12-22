@@ -1,15 +1,6 @@
 .container {
   position: relative;
-  width: 72px;
-  height: 72px;
   display: inline-block;
-}
-
-.avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
 }
 
 .addButton {
@@ -33,4 +24,11 @@
   background-color: #abd27a;
 }
 
-/* мой косячек */
+.profile .addButton {
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  color: #253017;
+  background-color: #dcebc5;
+}
