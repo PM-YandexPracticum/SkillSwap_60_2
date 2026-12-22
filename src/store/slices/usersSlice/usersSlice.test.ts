@@ -7,6 +7,7 @@ import usersReducer, {
   selectUsers,
   selectUsersError,
   selectUsersStatus,
+  updateUser,
 } from './usersSlice'
 
 vi.mock('@/entities/user')
@@ -77,5 +78,25 @@ describe('usersSlice', () => {
     expect(selectUsersStatus(getState())).toBe('succeeded')
     expect(selectUsersError(getState())).toBeNull()
     expect(selectUsers(getState())).toEqual(users)
+  })
+
+  it('updateUser обновляет существующего пользователя по ID', async () => {
+    const { dispatch, getState } = createStore()
+    await dispatch(loadUsers())
+
+    dispatch(updateUser({ ...user, name: 'Новое имя', aboutMe: 'Новое описание' }))
+
+    const updated = selectUserById(getState(), 'u1')
+    expect(updated?.name).toBe('Новое имя')
+    expect(updated?.aboutMe).toBe('Новое описание')
+    expect(selectUsers(getState())).toHaveLength(2)
+  })
+
+  it('updateUser добавляет пользователя, если его нет в списке', () => {
+    const { dispatch, getState } = createStore()
+
+    dispatch(updateUser(user))
+
+    expect(selectUsers(getState())).toEqual([user])
   })
 })
