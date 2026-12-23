@@ -13,10 +13,9 @@ export const SkillAuthorCard = ({
   teachSkills,
   learnSubcategories,
   maxLearnTags = 2,
-  likeCount = 0,
   className,
 }: SkillAuthorCardProps) => {
-  const { isLiked, handleToggle } = useFavorite(id)
+  const { isLiked, likeCount, handleToggle } = useFavorite(id)
   const visibleLearnTags = learnSubcategories.slice(0, maxLearnTags)
   const hiddenLearnCount = learnSubcategories.length - visibleLearnTags.length
 

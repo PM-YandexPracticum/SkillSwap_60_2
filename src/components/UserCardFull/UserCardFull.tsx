@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
-import type { SkillTagItem, UserCardFullProps } from './types'
+import type { SkillTagItem } from '@/entities/categories/model/types'
+import type { UserCardFullProps } from './types'
 import { useFavorite } from '@/shared/hooks/useFavorite'
 import styles from './UserCardFull.module.css'
 
@@ -57,12 +58,11 @@ export function UserCardFull({
   location,
   teachSkills,
   learnSubcategories,
-  likeCount = 0,
   onLikeChange,
   onDetailsClick,
   className,
 }: UserCardFullProps) {
-  const { isLiked, handleToggle } = useFavorite(id)
+  const { isLiked, likeCount, handleToggle } = useFavorite(id)
   const handleLikeChange = (nextIsLiked: boolean) => {
     onLikeChange?.(nextIsLiked)
     handleToggle()

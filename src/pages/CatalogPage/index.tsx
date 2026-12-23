@@ -14,7 +14,8 @@ import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel'
 import { Button } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section/Section'
 import { UserCardFull } from '@/components/UserCardFull/UserCardFull'
-import type { SkillTagItem, UserCardFullProps } from '@/components/UserCardFull/types'
+import type { SkillTagItem } from '@/entities/categories/model/types'
+import type { UserCardFullProps } from '@/components/UserCardFull/types'
 import type { GenderRadioValue } from '@/components/ui/GenderRadio'
 import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio'
 import { categories } from '@/entities/categories/model/categories'
@@ -525,29 +526,27 @@ export default function CatalogPage() {
 
   return (
     <>
-      <div className={styles.page}>
-        <main className={styles.main}>
-          <FiltersPanel
-            onReset={handleResetFilters}
-            skillType={skillType}
-            onSkillTypeChange={setSkillType}
-            categories={categories}
-            subcategories={subcategories}
-            selectedSkillIds={selectedSkillIds}
-            onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
-            gender={gender}
-            onGenderChange={setGender}
-            cities={cities}
-            selectedCityIds={selectedCityIds}
-            onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
-          />
+      <main className={styles.main}>
+        <FiltersPanel
+          onReset={handleResetFilters}
+          skillType={skillType}
+          onSkillTypeChange={setSkillType}
+          categories={categories}
+          subcategories={subcategories}
+          selectedSkillIds={selectedSkillIds}
+          onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
+          gender={gender}
+          onGenderChange={setGender}
+          cities={cities}
+          selectedCityIds={selectedCityIds}
+          onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
+        />
 
-          <div className={styles.sections}>{content}</div>
-        </main>
-      </div>
+        <div className={styles.sections}>{content}</div>
+      </main>
       {isRegistrationSuccess && (
-        <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
-      )}
-    </>
+          <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
+        )}
+      </>
   )
 }

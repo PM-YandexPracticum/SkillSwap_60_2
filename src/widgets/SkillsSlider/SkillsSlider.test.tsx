@@ -32,7 +32,6 @@ const mockCards: UserCardFullProps[] = [
     location: 'Санкт-Петербург, 34 года',
     teachSkills: [{ id: 's1', name: 'Игра на барабанах', categoryId: 'art' }],
     learnSubcategories: [{ id: 'music', name: 'Музыка и звук', categoryId: 'art' }],
-    likeCount: 5,
     isLiked: false,
   },
   {
@@ -42,7 +41,6 @@ const mockCards: UserCardFullProps[] = [
     location: 'Казань, 27 лет',
     teachSkills: [{ id: 's2', name: 'Фотография', categoryId: 'art' }],
     learnSubcategories: [{ id: 'english', name: 'Английский', categoryId: 'languages' }],
-    likeCount: 2,
     isLiked: true,
   },
 ]
