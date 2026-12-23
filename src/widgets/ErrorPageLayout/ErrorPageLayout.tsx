@@ -3,8 +3,8 @@ import styles from './ErrorPageLayout.module.css'
 
 export function ErrorPageLayout({ children }: PropsWithChildren) {
   return (
-    <div className={styles.layout}>
+    <main className={styles.layout}>
       {children}
-    </div>
+    </main>
   )
 }

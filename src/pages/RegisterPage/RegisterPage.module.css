@@ -1,5 +1,4 @@
 .page {
-  flex: 1 0 auto;
   min-height: 100vh;
   padding: clamp(16px, 2.5vw, 36px);
   background-color: var(--color-page-bg);
@@ -10,6 +9,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .header .closeButton {

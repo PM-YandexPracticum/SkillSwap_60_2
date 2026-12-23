@@ -532,25 +532,23 @@ export default function CatalogPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <FiltersPanel
-          onReset={handleResetFilters}
-          skillType={skillType}
-          onSkillTypeChange={setSkillType}
-          categories={categories}
-          subcategories={subcategories}
-          selectedSkillIds={selectedSkillIds}
-          onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
-          gender={gender}
-          onGenderChange={setGender}
-          cities={cities}
-          selectedCityIds={selectedCityIds}
-          onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
-        />
+    <main className={styles.main}>
+      <FiltersPanel
+        onReset={handleResetFilters}
+        skillType={skillType}
+        onSkillTypeChange={setSkillType}
+        categories={categories}
+        subcategories={subcategories}
+        selectedSkillIds={selectedSkillIds}
+        onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
+        gender={gender}
+        onGenderChange={setGender}
+        cities={cities}
+        selectedCityIds={selectedCityIds}
+        onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
+      />
 
-        <div className={styles.sections}>{content}</div>
-      </main>
-    </div>
+      <div className={styles.sections}>{content}</div>
+    </main>
   )
 }
