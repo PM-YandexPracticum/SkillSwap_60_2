@@ -9,6 +9,6 @@ export interface UserCardFullProps {
   learnSubcategories: readonly SkillTagItem[]
   isLiked?: boolean
   onLikeChange?: (nextIsLiked: boolean) => void
-  onDetailsClick?: (userId: string) => void
+  onDetailsClick?: (skillId: string) => void
   className?: string
 }

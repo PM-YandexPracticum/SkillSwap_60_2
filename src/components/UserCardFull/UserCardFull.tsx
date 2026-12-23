@@ -62,6 +62,7 @@ export function UserCardFull({
   onDetailsClick,
   className,
 }: UserCardFullProps) {
+  const skillId = teachSkills[0]?.id
   const { isLiked, likeCount, handleToggle } = useFavorite(id)
   const handleLikeChange = (nextIsLiked: boolean) => {
     onLikeChange?.(nextIsLiked)
@@ -95,9 +96,10 @@ export function UserCardFull({
       </div>
 
       <Button
+        disabled={!skillId}
+        onClick={skillId ? () => onDetailsClick?.(skillId) : undefined}
         variant="primary"
         className={styles.detailsButton}
-        onClick={() => onDetailsClick?.(id)}
       >
         Подробнее
       </Button>

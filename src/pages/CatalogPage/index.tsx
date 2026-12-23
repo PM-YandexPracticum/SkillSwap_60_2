@@ -427,8 +427,8 @@ export default function CatalogPage() {
   const loadError = usersError ?? skillsError
   const showErrorState = loadError !== null && allCards.length === 0
 
-  const handleUserDetailsClick = (userId: string) => {
-    navigate(ROUTES.SKILL.replace(':id', () => userId))
+  const handleSkillDetailsClick = (skillId: string) => {
+    navigate(ROUTES.SKILL.replace(':id', () => skillId))
   }
 
   const renderCards = (items: readonly UserCardFullProps[]) => (
@@ -437,7 +437,7 @@ export default function CatalogPage() {
         <CatalogCard
           key={user.id}
           {...user}
-          onDetailsClick={handleUserDetailsClick}
+          onDetailsClick={handleSkillDetailsClick}
         />
       ))}
     </div>
