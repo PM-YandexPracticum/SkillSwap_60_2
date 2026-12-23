@@ -38,6 +38,11 @@ import {
 } from '@/store/slices/skillsSlice'
 import { ROUTES } from '@/shared/lib/constants'
 import type { Skill } from '@/shared/types'
+import { RegistrationSuccessModal } from '@/components/RegistrationSuccessModal'
+import {
+  clearRegistrationSuccess,
+  selectIsRegistrationSuccess,
+} from '@/store/slices/authSlice/authSlice'
 import styles from './CatalogPage.module.css'
 
 const SUBCATEGORY_MAP = new Map(subcategories.map((item) => [item.id, item]))
@@ -320,6 +325,11 @@ export default function CatalogPage() {
   const skillsLoading = useAppSelector(selectSkillsLoading)
   const skillsError = useAppSelector(selectSkillsError)
   const favoritesByUser = useAppSelector((state) => state.favorites.byUser)
+  const isRegistrationSuccess = useAppSelector(selectIsRegistrationSuccess)
+
+  const handleCloseRegistrationSuccess = () => {
+    dispatch(clearRegistrationSuccess())
+  }
 
   const [skillType, setSkillType] = useState<SkillTypeRadioValue>('all')
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([])
@@ -531,25 +541,30 @@ export default function CatalogPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <FiltersPanel
-          onReset={handleResetFilters}
-          skillType={skillType}
-          onSkillTypeChange={setSkillType}
-          categories={categories}
-          subcategories={subcategories}
-          selectedSkillIds={selectedSkillIds}
-          onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
-          gender={gender}
-          onGenderChange={setGender}
-          cities={cities}
-          selectedCityIds={selectedCityIds}
-          onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
-        />
+    <>
+      <div className={styles.page}>
+        <main className={styles.main}>
+          <FiltersPanel
+            onReset={handleResetFilters}
+            skillType={skillType}
+            onSkillTypeChange={setSkillType}
+            categories={categories}
+            subcategories={subcategories}
+            selectedSkillIds={selectedSkillIds}
+            onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
+            gender={gender}
+            onGenderChange={setGender}
+            cities={cities}
+            selectedCityIds={selectedCityIds}
+            onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
+          />
 
-        <div className={styles.sections}>{content}</div>
-      </main>
-    </div>
+          <div className={styles.sections}>{content}</div>
+        </main>
+      </div>
+      {isRegistrationSuccess && (
+        <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
+      )}
+    </>
   )
 }
