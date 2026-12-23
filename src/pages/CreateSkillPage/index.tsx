@@ -1,20 +1,26 @@
-import {useEffect, useState} from 'react';
-import {Header} from '../../widgets/Header/Header';
-import {Footer} from '../../widgets/Footer/Footer';
-import {Section} from '../../components/ui/Section';
-import {SkillsSlider} from '../../widgets/SkillsSlider/SkillsSlider';
-import {SkillDetails} from '../../components/SkillDetails/SkillDetails';
-import {SkillAuthorCard} from '../../widgets/SkillAuthorCard/SkillAuthorCard';
-import {Button} from '../../components/ui/Button/index';
-import clock from "../../shared/assets/icons/clock.svg";
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom'
+import { Header } from '../../widgets/Header/Header';
+import { Footer } from '../../widgets/Footer/Footer';
+import { SkillsSlider } from '../../widgets/SkillsSlider/SkillsSlider';
+import { SkillDetails } from '../../components/SkillDetails/SkillDetails';
+import { SkillAuthorCard } from '../../widgets/SkillAuthorCard/SkillAuthorCard';
+import { Button } from '../../components/ui/Button/index';
+//import clock from "../../shared/assets/icons/clock.svg";
 import styles from './createSkillPage.module.css';
 
-import {  fetchUsers  } from '../../api/users.ts';
-import {  fetchSkills } from '../../api/skills.ts';
-import {  formatLocation  } from "../../entities/user/lib/userUtils.ts";
-import {UserCardProps} from '../../entities/user/lib/userCardProps.ts';
+import { fetchUsers } from '../../api/users.ts';
+import { fetchSkills } from '../../api/skills.ts';
+import { formatLocation } from "../../entities/user/lib/userUtils.ts";
+import { toUserCardProps } from '@/entities/user/lib/userCardProps.ts'
+import type { UserCardFullProps } from '../../components/UserCardFull/types'
 
-type AuthorCardModel = { 
+import { subcategories } from '../../entities/categories/model/subcategories'
+import { categories } from '../../entities/categories/model/categories'
+import type { SubCategory } from '../../entities/categories/model/types'
+import { ROUTES } from '../../shared/lib/constants'
+
+type AuthorCardModel = {
   id: string;
   name: string;
   avatarUrl: string | null;
@@ -24,147 +30,210 @@ type AuthorCardModel = {
   learnSubcategories: {id: string; name: string; categoryId: string}[];
 }
 
-type skillCardDetails = { 
-  id: string;
-  title: string;
-  subcategoryId: string;
-  images: string[];
-  description: string;
+type skillCardDetails = {
+  id: string
+  title: string
+  category: string
+  subcategory: string
+  images: string[]
+  description: string
 }
 
 export default function CreateSkillPage() {
+  const { id: skillId } = useParams<{ id: string }>()
+  const navigate = useNavigate()
 
-  const [users, setUsers] = useState<UserCardProps[]>([]);
-  const [author, setAuthor] = useState<AuthorCardModel | null>(null);
-  const [skillDetails, setSkillDetails] = useState<skillCardDetails | null>(null);
-  const [isLiked, setIsLiked] = useState(false);
-  const SKILL_ID = 's8';
+  const [users, setUsers] = useState<UserCardFullProps[]>([])
+  const [author, setAuthor] = useState<AuthorCardModel | null>(null)
+  const [skillDetails, setSkillDetails] = useState<skillCardDetails | null>(null)
+  const [isLiked, setIsLiked] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (!skillId) {
+      setError('ID навыка не указан')
+      setIsLoading(false)
+      return
+    }
 
-  useEffect(() => { 
-    let cancelled = false;
+    let cancelled = false
 
-    (async () => { 
-      const [userData, skillsData] = await Promise.all([
-        fetchUsers(),
-        fetchSkills(),
-      ]);
+    const loadData = async () => {
+      try {
+        setIsLoading(true)
+        setError(null)
 
-      if (cancelled) return;
+        const [userData, skillsData] = await Promise.all([fetchUsers(), fetchSkills()])
+        if (cancelled) return
 
-      // автор текущего скила
-        const currentSkill = skillsData.find((s) => s.id === SKILL_ID);
-        if (!currentSkill) return;
+        const currentSkill = skillsData.find((s) => s.id === skillId)
+        if (!currentSkill) {
+          setError('Навык не найден')
+          setIsLoading(false)
+          return
+        }
 
-      // Находит  пользователя
-        const authorUser = userData.find((u) => u.id === currentSkill.authorId);
-        if (!authorUser) return;
+        const authorUser = userData.find((u) => u.id === currentSkill.authorId)
+        if (!authorUser) {
+          setError('Автор навыка не найден')
+          setIsLoading(false)
+          return
+        }
 
- // Собирает скиллы пользователя
-        const teachSkillsAuthor = skillsData.filter((s) => s.authorId === authorUser.id).map((s) => ({ 
-          id: s.id,
-          name: s.title,
-          categoryId: s.subcategoryId,
-      }));
+        // единая функция маппинга навыков
+        const mapUserSkills = (user: any) => {
+          const teachSkills = skillsData
+            .filter((s) => s.authorId === user.id)
+            .map((s) => {
+              const sub = subcategories.find((sub) => sub.id === s.subcategoryId)
+              return {
+                id: s.id,
+                name: s.title,
+                categoryId: sub?.categoryId ?? 'other',
+              }
+            })
 
-        const learnSubcategories = authorUser.learningSubcategoryIds.map((id) => ({
-          id,
-          name: id,
-          categoryId: '',
-        }))
+          const learnSubcategories = user.learningSubcategoryIds
+            .map((id: string) => subcategories.find((sub) => sub.id === id))
+            .filter((sub): sub is NonNullable<typeof sub> => Boolean(sub))
+            .map((sub: SubCategory) => ({
+              id: sub.id,
+              name: sub.name,
+              categoryId: sub.categoryId,
+            }))
 
-         // собираем все данные вместе
+          return { teachSkills, learnSubcategories }
+        }
+
+        const authorSkills = mapUserSkills(authorUser)
         setAuthor({
           id: authorUser.id,
           name: authorUser.name,
           avatarUrl: authorUser.avatarUrl,
           location: formatLocation(authorUser.cityId, authorUser.birthDate),
           about: authorUser.aboutMe,
-          teachSkills:  teachSkillsAuthor,
-          learnSubcategories
+          teachSkills: authorSkills.teachSkills,
+          learnSubcategories: authorSkills.learnSubcategories,
         })
 
-    // собирает одно большое описание скилла
+        // данные для SkillDetails
+        const skillSubcategory = subcategories.find((sub) => sub.id === currentSkill.subcategoryId)
+        const skillCategory = categories.find((cat) => cat.id === skillSubcategory?.categoryId)
+
         setSkillDetails({
-            id: currentSkill.id,
-            title: currentSkill.title,
-            subcategoryId: currentSkill.subcategoryId,
-            images: currentSkill.imageUrls,
-            description: currentSkill.description,
+          id: currentSkill.id,
+          title: currentSkill.title,
+          category: skillCategory?.name ?? 'Категория',
+          subcategory: skillSubcategory?.name ?? 'Подкатегория',
+          images: currentSkill.imageUrls,
+          description: currentSkill.description,
         })
 
+        // данные для SkillsSlider (исключая автора)
+        const cardsData: UserCardFullProps[] = userData
+          .filter((user) => user.id !== authorUser.id)
+          .map((user) => {
+            const base = toUserCardProps(user)
+            const skills = mapUserSkills(user)
 
-      // Находит массив пользователей
-      const cardsData = userData.map((user) => { 
-        const base = toUserCardProps(user);
-        const teachSkills = skillsData.filter((skill) => skill.authorId === user.id).map((skill) => ({ 
-          id: skill.id,
-          name: skill.title,
-          categoryId: skill.subcategoryId,
-        }));
+            return {
+              ...base,
+              teachSkills: skills.teachSkills,
+              learnSubcategories: skills.learnSubcategories,
+              likeCount: 0,
+              isLiked: false,
+            }
+          })
 
-        // Делает деструктиризацию и возращает новый массив пользователей и начинает отрисовывать из users.json
-        return { 
-          ...base,
-          teachSkills,
-          learnSubcategories: user.learningSubcategoryIds.map((id) => ({ 
-            id,
-            name: id,
-            categoryId: '',
-          }))
-        }
-      })
-          setUsers(cardsData)
-    })();
-    return () => { 
-      cancelled = true;
+        setUsers(cardsData)
+        setIsLoading(false)
+      } catch (error) {
+        console.error('Ошибка загрузки данных:', error)
+        setError('Не удалось загрузить данные')
+        setIsLoading(false)
+      }
     }
-  }, []);
 
- 
+    loadData()
+
+    return () => {
+      cancelled = true
+    }
+  }, [skillId])
+
+  // состояние загрузки
+  if (isLoading) {
+    return (
+      <main>
+        <Header currentUser={null} />
+        <div className={styles.loadingState}>
+          <p>Загрузка...</p>
+        </div>
+        <Footer />
+      </main>
+    )
+  }
+
+  // состояние ошибки или "не найдено"
+  if (error || !skillDetails || !author) {
+    return (
+      <main>
+        <Header currentUser={null} />
+        <div className={styles.errorState}>
+          <h2>{error ?? 'Навык не найден'}</h2>
+          <Button variant="primary" onClick={() => navigate(ROUTES.HOME)}>
+            Вернуться в каталог
+          </Button>
+        </div>
+        <Footer />
+      </main>
+    )
+  }
 
   return (
     <main>
-          <Header />
-          <Section  >
-            <div className={styles.createSkillPageContainer}>
-              <div className={styles.createSkillPageContent}>
-                {author && ( 
-               <SkillAuthorCard 
-              id={author.id} 
-              name={author.name} 
-              avatarUrl={author.avatarUrl} 
-              location={author.location} 
-              about={author.about}
-              learnSubcategories={author.learnSubcategories}
-              teachSkills={author.teachSkills}
-              /> 
-                )}
-                {skillDetails && (
-<SkillDetails 
-id={skillDetails.id}
-                       title={skillDetails.title} 
-            subcategory={skillDetails.subcategoryId} 
-            description={skillDetails.description} 
-            images={skillDetails.images} 
-            isLiked={isLiked} 
-            onLike ={() => setIsLiked((v) => !v)}
-            onShare ={() => {}}
+      <Header currentUser={null} />
+
+      <div className={styles.createSkillPageContainer}>
+        <div className={styles.createSkillPageContent}>
+          <SkillAuthorCard
+            id={author.id}
+            name={author.name}
+            avatarUrl={author.avatarUrl}
+            location={author.location}
+            about={author.about}
+            learnSubcategories={author.learnSubcategories}
+            teachSkills={author.teachSkills}
+          />
+
+          <SkillDetails
+            title={skillDetails.title}
+            category={skillDetails.category}
+            subcategory={skillDetails.subcategory}
+            description={skillDetails.description}
+            images={skillDetails.images}
+            isLiked={isLiked}
+            onLike={() => setIsLiked((v) => !v)}
+            onShare={() => {}}
             onMenu={() => {}}
             actionButton={
-              <Button variant={"outline"} size={"form"} className={styles.skillCreatePageButton}>
-              <img src={clock} alt="clock0" />
-              Обмен предложен
-            </Button>
-          }
-             />  
-                )}
-                       
-              </div>
-            <SkillsSlider cards={users} />
-            </div>
-            </Section>
-          <Footer />
+              <Button
+                variant="primary"
+                size="form"
+                className={styles.skillCreatePageButton}
+                onClick={() => console.log()}
+              >
+                Предложить обмен
+              </Button>
+            }
+          />
+        </div>
+
+        <SkillsSlider cards={users} />
+      </div>
+
+      <Footer />
     </main>
   )
 }

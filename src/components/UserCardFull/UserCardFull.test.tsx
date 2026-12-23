@@ -64,6 +64,6 @@ describe('UserCardFull', () => {
     expect(screen.getByText('6')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }))
-    expect(onDetailsClick).toHaveBeenCalledWith('u1')
+    expect(onDetailsClick).toHaveBeenCalledWith('s1')
   })
 })

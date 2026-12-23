@@ -219,8 +219,8 @@ export default function CatalogPage() {
   const popularCards = filteredCards.slice(0, showAllPopular ? 9 : 3)
   const recommendedCards = filteredCards.slice(0, 9)
 
-  const handleUserDetailsClick = (userId: string) => {
-    navigate(`/skill/${userId}`)
+  const handleSkillDetailsClick = (skillId: string) => {
+    navigate(`/skill/${skillId}`)
   }
 
   const handleUserLikeChange = (userId: string, nextIsLiked: boolean) => {
@@ -241,7 +241,7 @@ export default function CatalogPage() {
         <UserCardFull
           key={user.id}
           {...user}
-          onDetailsClick={handleUserDetailsClick}
+          onDetailsClick={handleSkillDetailsClick}
           onLikeChange={(nextIsLiked) => handleUserLikeChange(user.id, nextIsLiked)}
         />
       ))}

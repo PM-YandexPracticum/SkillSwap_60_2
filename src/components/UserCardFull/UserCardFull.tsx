@@ -91,7 +91,7 @@ export function UserCardFull({
       <Button
         variant="primary"
         className={styles.detailsButton}
-        onClick={() => onDetailsClick?.(id)}
+        onClick={() => onDetailsClick?.(teachSkills[0]?.id ?? id)}
       >
         Подробнее
       </Button>
