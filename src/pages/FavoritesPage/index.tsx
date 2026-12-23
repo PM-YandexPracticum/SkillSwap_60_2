@@ -1,7 +1,5 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AppHeader } from '@/widgets/Header/AppHeader'
-import { Footer } from '@/widgets/Footer'
 import Button from '@/components/ui/Button'
 import { FiltersPanel } from '@/widgets/FiltersPanel'
 import { ActiveFiltersList, type ActiveFilter } from '@/components/ui/ActiveFiltersList'
@@ -138,7 +136,6 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
 
   return (
     <>
-      <AppHeader />
       <main className={styles.favoritesPage}>
         <div className={styles.container}>
           <div className={styles.favoritesPageWrapper}>
@@ -209,7 +206,6 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
           </div>
         </div>
       </main>
-      <Footer />
     </>
   )
 }

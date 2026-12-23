@@ -1,2 +1,2 @@
 export { UserCardFull } from './UserCardFull'
-export type { CategoryId, SkillTagItem, UserCardFullProps } from './types'
+export type { UserCardFullProps } from './types'

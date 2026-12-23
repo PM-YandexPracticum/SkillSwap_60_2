@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
-import type { SkillTagItem, UserCardFullProps } from './types'
+import type { SkillTagItem } from '@/entities/categories/model/types'
+import type { UserCardFullProps } from './types'
 import styles from './UserCardFull.module.css'
 
 const MAX_VISIBLE_TAGS = 2
