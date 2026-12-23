@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest'
+import { vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { SkillAuthorCard } from '@/widgets/SkillAuthorCard'
 import type { SkillTagItem } from '@/entities/categories/model/types'
+
+vi.mock('@/shared/hooks/useFavorite', () => ({
+  useFavorite: () => ({ isLiked: false, handleToggle: vi.fn() }),
+}))
 
 const teachSkills: SkillTagItem[] = [
   { id: 'music-and-sound', name: 'Музыка и звук', categoryId: 'art' },

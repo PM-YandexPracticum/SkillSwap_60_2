@@ -9,7 +9,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel'
 import { Button } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section/Section'
@@ -23,7 +23,6 @@ import { cities } from '@/entities/city/model/cities'
 import { toUserCardProps } from '@/entities/user/lib/userCardProps'
 import type { User } from '@/entities/user'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { useFavorite } from '@/features/favorites/model/useFavorite'
 import {
   loadUsers,
   selectUsers,
@@ -141,25 +140,9 @@ interface CatalogCardProps extends UserCardFullProps {
 }
 
 function CatalogCard({ onDetailsClick, ...card }: CatalogCardProps) {
-  const navigate = useNavigate()
-  const location = useLocation()
-
-  const { likeCount, isLiked, canToggle, setLiked } = useFavorite(card.id)
-
-  const handleLikeChange = (nextIsLiked: boolean) => {
-    if (!canToggle) {
-      navigate(ROUTES.LOGIN, { state: { from: location } })
-      return
-    }
-    setLiked(nextIsLiked)
-  }
-
   return (
     <UserCardFull
       {...card}
-      likeCount={likeCount}
-      isLiked={isLiked}
-      onLikeChange={handleLikeChange}
       onDetailsClick={onDetailsClick}
     />
   )

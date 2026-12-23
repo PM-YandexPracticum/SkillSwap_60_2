@@ -2,6 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { UserCardFull } from './UserCardFull'
 
+vi.mock('@/shared/hooks/useFavorite', () => ({
+  useFavorite: () => ({ isLiked: false, handleToggle: vi.fn() }),
+}))
+
 describe('UserCardFull', () => {
   const baseProps = {
     id: 'u1',

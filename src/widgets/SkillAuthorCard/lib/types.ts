@@ -9,5 +9,6 @@ export interface SkillAuthorCardProps {
   teachSkills: readonly SkillTagItem[]
   learnSubcategories: readonly SkillTagItem[]
   maxLearnTags?: number
+  likeCount?: number
   className?: string
 }

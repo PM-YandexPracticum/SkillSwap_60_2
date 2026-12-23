@@ -14,7 +14,12 @@ import { ROUTES } from '@/shared/lib/constants'
 import type { UserCardFullProps } from '@/components/UserCardFull/types'
 import type { GenderRadioValue } from '@/components/ui/GenderRadio'
 import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio'
-import { favoriteCardsMock } from './mock'
+import { useAppSelector } from '@/store/hooks'
+import { selectCurrentUser } from '@/store/slices/authSlice/authSlice'
+import { selectFavoriteUsers } from '@/store/slices/favoritesSlice/selectors'
+import { selectSkills } from '@/store/slices/skillsSlice'
+import { toUserCardProps } from '@/entities/user/lib/userCardProps'
+import type { SkillTagItem } from '@/components/UserCardFull/types'
 import styles from './FavoritesPage.module.css'
 
 export interface FavoritesPageProps {
@@ -35,8 +40,47 @@ const GENDER_LABELS: Record<Exclude<GenderRadioValue, 'all'>, string> = {
 
 export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPageProps = {}) {
   const navigate = useNavigate()
+  const currentUserId = useAppSelector((state) => selectCurrentUser(state)?.id)
+  const favoriteUsers = useAppSelector((state) =>
+    currentUserId ? selectFavoriteUsers(state, currentUserId) : [],
+  )
+  const skills = useAppSelector(selectSkills)
 
-  const favorites = favoritesProp ?? favoriteCardsMock
+  const reduxFavorites = useMemo<readonly UserCardFullProps[]>(() => {
+    const skillsByAuthor = new Map<string, SkillTagItem[]>()
+
+    for (const skill of skills) {
+      const subcategory = subcategories.find((item) => item.id === skill.subcategoryId)
+      if (!subcategory) continue
+
+      const items = skillsByAuthor.get(skill.authorId) ?? []
+      items.push({
+        id: skill.id,
+        name: subcategory.name,
+        categoryId: subcategory.categoryId,
+      })
+      skillsByAuthor.set(skill.authorId, items)
+    }
+
+    return favoriteUsers.map((user) => {
+      const learnSubcategories = (user.learningSubcategoryIds ?? [])
+        .map((id) => subcategories.find((item) => item.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          categoryId: item.categoryId,
+        }))
+
+      return {
+        ...toUserCardProps(user),
+        teachSkills: skillsByAuthor.get(user.id) ?? [],
+        learnSubcategories,
+      }
+    })
+  }, [favoriteUsers, skills])
+
+  const favorites = favoritesProp ?? reduxFavorites
 
   const [skillType, setSkillType] = useState<SkillTypeRadioValue>('all')
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([])

@@ -13,6 +13,13 @@
   box-sizing: border-box;
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .user {
   display: flex;
   align-items: center;

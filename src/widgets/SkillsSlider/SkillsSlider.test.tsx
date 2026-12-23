@@ -1,7 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { Provider } from 'react-redux'
+import { MemoryRouter } from 'react-router-dom'
+import { store } from '@/store'
 import type { UserCardFullProps } from '../../components/UserCardFull'
 import { SkillsSlider } from './SkillsSlider'
+
+const renderSlider = (element: React.ReactNode) =>
+  render(
+    <Provider store={store}>
+      <MemoryRouter>{element}</MemoryRouter>
+    </Provider>,
+  )
 
 beforeAll(() => {
   if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -39,7 +49,7 @@ const mockCards: UserCardFullProps[] = [
 
 describe('SkillsSlider', () => {
   it('рендерит карточки и обе кнопки навигации', () => {
-    render(<SkillsSlider cards={mockCards} />)
+    renderSlider(<SkillsSlider cards={mockCards} />)
 
     expect(screen.getByRole('button', { name: 'Прокрутить влево' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Прокрутить вправо' })).toBeInTheDocument()
@@ -52,7 +62,7 @@ describe('SkillsSlider', () => {
       value: scrollByMock,
     })
 
-    render(<SkillsSlider cards={mockCards} scrollStep={300} />)
+    renderSlider(<SkillsSlider cards={mockCards} scrollStep={300} />)
 
     const track = screen.getByLabelText('Слайдер похожих карточек')
     Object.defineProperty(track, 'scrollWidth', { configurable: true, value: 900 })

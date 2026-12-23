@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
 import type { SkillTagItem, UserCardFullProps } from './types'
+import { useFavorite } from '@/shared/hooks/useFavorite'
 import styles from './UserCardFull.module.css'
 
 const MAX_VISIBLE_TAGS = 2
@@ -57,11 +58,16 @@ export function UserCardFull({
   teachSkills,
   learnSubcategories,
   likeCount = 0,
-  isLiked = false,
   onLikeChange,
   onDetailsClick,
   className,
 }: UserCardFullProps) {
+  const { isLiked, handleToggle } = useFavorite(id)
+  const handleLikeChange = (nextIsLiked: boolean) => {
+    onLikeChange?.(nextIsLiked)
+    handleToggle()
+  }
+
   return (
     <article className={[styles.card, className].filter(Boolean).join(' ')}>
       <UserCardUI
@@ -72,7 +78,7 @@ export function UserCardFull({
         variant="catalog"
         likeCount={likeCount}
         isLiked={isLiked}
-        onLikeChange={onLikeChange}
+        onLikeChange={handleLikeChange}
         className={styles.header}
       />
 
