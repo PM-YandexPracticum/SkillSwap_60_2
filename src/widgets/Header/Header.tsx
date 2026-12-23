@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
 import { SkillsDropdown } from '@/components/SkillsDropdown/SkillsDropdown'
@@ -29,11 +29,46 @@ interface HeaderProps {
 export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps) => {
   const [isSkillsOpen, setIsSkillsOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
 
   const location = useLocation()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const isFavoritesPage = location.pathname === ROUTES.FAVORITES
+
+  const [searchQuery, setSearchQuery] = useState(
+    isFavoritesPage ? searchParams.get('q') ?? '' : '',
+  )
+
+  // Синхронизация поля с URL при переходах/изменении параметров на странице избранного
+  useEffect(() => {
+    if (isFavoritesPage) {
+      setSearchQuery(searchParams.get('q') ?? '')
+    } else {
+      setSearchQuery('')
+    }
+  }, [isFavoritesPage, searchParams])
+
+  // Дебаунс: на странице избранного пишем q в URL, иначе вызываем onSearch
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (isFavoritesPage) {
+        const next = new URLSearchParams(searchParams)
+        if (searchQuery.trim()) {
+          next.set('q', searchQuery.trim())
+        } else {
+          next.delete('q')
+        }
+        setSearchParams(next, { replace: true })
+      } else if (onSearch) {
+        onSearch(searchQuery.trim())
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, isFavoritesPage])
+
   const openAuth = (path: string) => navigate(path, { state: { from: location } })
 
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
@@ -65,7 +100,7 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
             {isSkillsOpen && (
               <div className={styles.skillDropdown}>
                 <SkillsDropdown onClose={handleCloseSkills}>
-                  <SkillsDirectory variant="dropdown"/>
+                  <SkillsDirectory variant="dropdown" />
                 </SkillsDropdown>
               </div>
             )}
@@ -76,7 +111,19 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
           <SearchInput
             value={searchQuery}
             onChange={setSearchQuery}
-            onSearch={onSearch}
+            onSearch={(query) => {
+              if (isFavoritesPage) {
+                const next = new URLSearchParams(searchParams)
+                if (query.trim()) {
+                  next.set('q', query.trim())
+                } else {
+                  next.delete('q')
+                }
+                setSearchParams(next, { replace: true })
+              } else {
+                onSearch?.(query)
+              }
+            }}
           />
         </div>
 

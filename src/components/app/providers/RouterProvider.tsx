@@ -68,7 +68,7 @@ export function AppRouter() {
 
           <Route element={<PrivateRoute />}>
             <Route path={ROUTES.PROFILE} element={withLayout(<ProfilePage />)} />
-            <Route path={ROUTES.FAVORITES} element={<FavoritesPage />} />
+            <Route path={ROUTES.FAVORITES} element={withLayout(<FavoritesPage />)} />
           </Route>
 
           <Route path={ROUTES.SERVER_ERROR} element={<ErrorServerPage />} />
