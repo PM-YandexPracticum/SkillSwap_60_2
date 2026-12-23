@@ -6,8 +6,8 @@
   gap: 20px;
   width: 100%;
   max-width: 324px;
-  height: 444px;
-  padding: 24px;
+  min-height: 444px;
+  padding: 20px;
   border-radius: 12px;
   background: #fff;
   box-sizing: border-box;
@@ -34,16 +34,15 @@
 
 .sectionTitle {
   margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 22px;
-  color: #1f1f1f;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
