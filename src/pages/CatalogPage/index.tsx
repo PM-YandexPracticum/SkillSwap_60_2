@@ -9,7 +9,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel'
 import { Button } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section/Section'
@@ -24,7 +24,6 @@ import { cities } from '@/entities/city/model/cities'
 import { toUserCardProps } from '@/entities/user/lib/userCardProps'
 import type { User } from '@/entities/user'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { useFavorite } from '@/features/favorites/model/useFavorite'
 import {
   loadUsers,
   selectUsers,
@@ -39,6 +38,11 @@ import {
 } from '@/store/slices/skillsSlice'
 import { ROUTES } from '@/shared/lib/constants'
 import type { Skill } from '@/shared/types'
+import { RegistrationSuccessModal } from '@/components/RegistrationSuccessModal'
+import {
+  clearRegistrationSuccess,
+  selectIsRegistrationSuccess,
+} from '@/store/slices/authSlice/authSlice'
 import styles from './CatalogPage.module.css'
 
 const SUBCATEGORY_MAP = new Map(subcategories.map((item) => [item.id, item]))
@@ -137,25 +141,9 @@ interface CatalogCardProps extends UserCardFullProps {
 }
 
 function CatalogCard({ onDetailsClick, ...card }: CatalogCardProps) {
-  const navigate = useNavigate()
-  const location = useLocation()
-
-  const { likeCount, isLiked, canToggle, setLiked } = useFavorite(card.id)
-
-  const handleLikeChange = (nextIsLiked: boolean) => {
-    if (!canToggle) {
-      navigate(ROUTES.LOGIN, { state: { from: location } })
-      return
-    }
-    setLiked(nextIsLiked)
-  }
-
   return (
     <UserCardFull
       {...card}
-      likeCount={likeCount}
-      isLiked={isLiked}
-      onLikeChange={handleLikeChange}
       onDetailsClick={onDetailsClick}
     />
   )
@@ -321,6 +309,11 @@ export default function CatalogPage() {
   const skillsLoading = useAppSelector(selectSkillsLoading)
   const skillsError = useAppSelector(selectSkillsError)
   const favoritesByUser = useAppSelector((state) => state.favorites.byUser)
+  const isRegistrationSuccess = useAppSelector(selectIsRegistrationSuccess)
+
+  const handleCloseRegistrationSuccess = () => {
+    dispatch(clearRegistrationSuccess())
+  }
 
   const [skillType, setSkillType] = useState<SkillTypeRadioValue>('all')
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([])
@@ -532,23 +525,28 @@ export default function CatalogPage() {
   }
 
   return (
-    <main className={styles.main}>
-      <FiltersPanel
-        onReset={handleResetFilters}
-        skillType={skillType}
-        onSkillTypeChange={setSkillType}
-        categories={categories}
-        subcategories={subcategories}
-        selectedSkillIds={selectedSkillIds}
-        onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
-        gender={gender}
-        onGenderChange={setGender}
-        cities={cities}
-        selectedCityIds={selectedCityIds}
-        onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
-      />
+    <>
+      <main className={styles.main}>
+        <FiltersPanel
+          onReset={handleResetFilters}
+          skillType={skillType}
+          onSkillTypeChange={setSkillType}
+          categories={categories}
+          subcategories={subcategories}
+          selectedSkillIds={selectedSkillIds}
+          onToggleSkill={(id) => toggleId(id, setSelectedSkillIds)}
+          gender={gender}
+          onGenderChange={setGender}
+          cities={cities}
+          selectedCityIds={selectedCityIds}
+          onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
+        />
 
-      <div className={styles.sections}>{content}</div>
-    </main>
+        <div className={styles.sections}>{content}</div>
+      </main>
+      {isRegistrationSuccess && (
+          <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
+        )}
+      </>
   )
 }
