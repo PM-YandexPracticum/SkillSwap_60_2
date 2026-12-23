@@ -7,9 +7,8 @@ export interface UserCardFullProps {
   location?: string
   teachSkills: readonly SkillTagItem[]
   learnSubcategories: readonly SkillTagItem[]
-  likeCount?: number
   isLiked?: boolean
   onLikeChange?: (nextIsLiked: boolean) => void
-  onDetailsClick?: (userId: string) => void
+  onDetailsClick?: (skillId: string) => void
   className?: string
 }

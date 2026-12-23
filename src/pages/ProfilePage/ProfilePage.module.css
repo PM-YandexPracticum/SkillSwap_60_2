@@ -1,4 +1,5 @@
 .profilePage {
+  flex: 1 0 auto;
   padding: 32px 36px 60px;
 }
 

@@ -4,9 +4,19 @@ import { Logo } from '@/components/ui/Logo/Logo'
 import crossIcon from '@/shared/assets/icons/cross.svg'
 import styles from './RegisterPage.module.css'
 import { useCloseAuthPage } from '@/components/app/router/authNavigation'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { ROUTES } from '@/shared/lib/constants'
+import type { AuthNavigationState } from '@/components/app/router/authNavigation'
 
 export default function RegisterPage() {
   const handleClose = useCloseAuthPage()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const from = (location.state as AuthNavigationState | null)?.from
+
+  const handleRegistrationComplete = () => {
+    navigate(from ?? ROUTES.HOME, { replace: true })
+  }
 
   return (
     <div className={styles.page}>
@@ -24,7 +34,7 @@ export default function RegisterPage() {
       </header>
 
       <main className={styles.content}>
-        <RegistrationFlow />
+        <RegistrationFlow onComplete={handleRegistrationComplete} />
       </main>
     </div>
   )

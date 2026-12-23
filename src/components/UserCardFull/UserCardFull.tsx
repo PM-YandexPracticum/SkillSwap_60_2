@@ -1,6 +1,8 @@
 import { Button } from '@/components/ui/Button'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
-import type { SkillTagItem, UserCardFullProps } from './types'
+import type { SkillTagItem } from '@/entities/categories/model/types'
+import type { UserCardFullProps } from './types'
+import { useFavorite } from '@/shared/hooks/useFavorite'
 import styles from './UserCardFull.module.css'
 
 const MAX_VISIBLE_TAGS = 2
@@ -56,12 +58,17 @@ export function UserCardFull({
   location,
   teachSkills,
   learnSubcategories,
-  likeCount = 0,
-  isLiked = false,
   onLikeChange,
   onDetailsClick,
   className,
 }: UserCardFullProps) {
+  const skillId = teachSkills[0]?.id
+  const { isLiked, likeCount, handleToggle } = useFavorite(id)
+  const handleLikeChange = (nextIsLiked: boolean) => {
+    onLikeChange?.(nextIsLiked)
+    handleToggle()
+  }
+
   return (
     <article className={[styles.card, className].filter(Boolean).join(' ')}>
       <UserCardUI
@@ -72,7 +79,7 @@ export function UserCardFull({
         variant="catalog"
         likeCount={likeCount}
         isLiked={isLiked}
-        onLikeChange={onLikeChange}
+        onLikeChange={handleLikeChange}
         className={styles.header}
       />
 
@@ -89,9 +96,10 @@ export function UserCardFull({
       </div>
 
       <Button
+        disabled={!skillId}
+        onClick={skillId ? () => onDetailsClick?.(skillId) : undefined}
         variant="primary"
         className={styles.detailsButton}
-        onClick={() => onDetailsClick?.(teachSkills[0]?.id ?? id)}
       >
         Подробнее
       </Button>

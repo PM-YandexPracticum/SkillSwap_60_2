@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'
-import { Header } from '../../widgets/Header/Header';
-import { Footer } from '../../widgets/Footer/Footer';
 import { SkillsSlider } from '../../widgets/SkillsSlider/SkillsSlider';
 import { SkillDetails } from '../../components/SkillDetails/SkillDetails';
 import { SkillAuthorCard } from '../../widgets/SkillAuthorCard/SkillAuthorCard';
@@ -19,6 +17,13 @@ import { subcategories } from '../../entities/categories/model/subcategories'
 import { categories } from '../../entities/categories/model/categories'
 import type { SubCategory } from '../../entities/categories/model/types'
 import { ROUTES } from '../../shared/lib/constants'
+import { RegistrationSuccessModal } from '@/components/RegistrationSuccessModal'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import {
+  clearRegistrationSuccess,
+  selectIsRegistrationSuccess,
+} from '@/store/slices/authSlice/authSlice'
+import type { User } from '@/shared/types'
 
 type AuthorCardModel = {
   id: string;
@@ -40,6 +45,22 @@ type skillCardDetails = {
 }
 
 export default function CreateSkillPage() {
+  const dispatch = useAppDispatch()
+  const isRegistrationSuccess = useAppSelector(selectIsRegistrationSuccess)
+
+  return (
+    <>
+      <SkillPageContent />
+      {isRegistrationSuccess && (
+        <RegistrationSuccessModal
+          onClose={() => dispatch(clearRegistrationSuccess())}
+        />
+      )}
+    </>
+  )
+}
+
+function SkillPageContent() {
   const { id: skillId } = useParams<{ id: string }>()
   const navigate = useNavigate()
 
@@ -82,7 +103,7 @@ export default function CreateSkillPage() {
         }
 
         // единая функция маппинга навыков
-        const mapUserSkills = (user: any) => {
+        const mapUserSkills = (user: User) => {
           const teachSkills = skillsData
             .filter((s) => s.authorId === user.id)
             .map((s) => {
@@ -141,8 +162,6 @@ export default function CreateSkillPage() {
               ...base,
               teachSkills: skills.teachSkills,
               learnSubcategories: skills.learnSubcategories,
-              likeCount: 0,
-              isLiked: false,
             }
           })
 
@@ -166,11 +185,9 @@ export default function CreateSkillPage() {
   if (isLoading) {
     return (
       <main>
-        <Header currentUser={null} />
         <div className={styles.loadingState}>
           <p>Загрузка...</p>
         </div>
-        <Footer />
       </main>
     )
   }
@@ -179,22 +196,18 @@ export default function CreateSkillPage() {
   if (error || !skillDetails || !author) {
     return (
       <main>
-        <Header currentUser={null} />
         <div className={styles.errorState}>
           <h2>{error ?? 'Навык не найден'}</h2>
           <Button variant="primary" onClick={() => navigate(ROUTES.HOME)}>
             Вернуться в каталог
           </Button>
         </div>
-        <Footer />
       </main>
     )
   }
 
   return (
     <main>
-      <Header currentUser={null} />
-
       <div className={styles.createSkillPageContainer}>
         <div className={styles.createSkillPageContent}>
           <SkillAuthorCard
@@ -214,6 +227,7 @@ export default function CreateSkillPage() {
             description={skillDetails.description}
             images={skillDetails.images}
             isLiked={isLiked}
+            as="h1"
             onLike={() => setIsLiked((v) => !v)}
             onShare={() => {}}
             onMenu={() => {}}
@@ -232,8 +246,6 @@ export default function CreateSkillPage() {
 
         <SkillsSlider cards={users} />
       </div>
-
-      <Footer />
     </main>
   )
 }
