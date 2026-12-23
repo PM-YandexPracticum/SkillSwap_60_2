@@ -24,7 +24,7 @@ export function ErrorPage({
   secondaryAction,
 }: ErrorPageProps) {
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <section className={styles.content} aria-labelledby="error-page-title">
         <img className={styles.image} src={image} alt={imageAlt} />
         <h1 className={styles.title} id="error-page-title">
@@ -39,6 +39,6 @@ export function ErrorPage({
           <Button size="form" onClick={primaryAction.onClick}>{primaryAction.label}</Button>
         </div>
       </section>
-    </main>
+    </div>
   )
 }
