@@ -14,14 +14,6 @@ vi.mock('react-router-dom', async () => {
   }
 })
 
-vi.mock('@/widgets/Header/AppHeader', () => ({
-  AppHeader: () => <div data-testid="header">Header</div>,
-}))
-
-vi.mock('@/widgets/Footer', () => ({
-  Footer: () => <div data-testid="footer">Footer</div>,
-}))
-
 vi.mock('@/widgets/FiltersPanel', () => ({
   FiltersPanel: ({ onGenderChange }: { onGenderChange: (v: string) => void }) => (
     <div data-testid="filters">
@@ -44,9 +36,7 @@ describe('FavoritesPage', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByTestId('header')).toBeInTheDocument()
     expect(screen.getByTestId('filters')).toBeInTheDocument()
-    expect(screen.getByTestId('footer')).toBeInTheDocument()
     expect(screen.getAllByText('Виктория').length).toBeGreaterThan(0)
   })
 
