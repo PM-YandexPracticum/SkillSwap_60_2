@@ -8,39 +8,39 @@ import {
   type ReactNode,
   type RefObject,
   type SetStateAction,
-} from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel'
-import { Button } from '@/components/ui/Button'
-import { Section } from '@/components/ui/Section/Section'
-import { UserCardFull } from '@/components/UserCardFull/UserCardFull'
-import type { SkillTagItem } from '@/entities/categories/model/types'
-import type { UserCardFullProps } from '@/components/UserCardFull/types'
-import type { GenderRadioValue } from '@/components/ui/GenderRadio'
-import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio'
-import { categories } from '@/entities/categories/model/categories'
-import { subcategories } from '@/entities/categories/model/subcategories'
-import { cities } from '@/entities/city/model/cities'
-import { toUserCardProps } from '@/entities/user/lib/userCardProps'
-import type { User } from '@/entities/user'
-import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { useFavorite } from '@/features/favorites/model/useFavorite'
+} from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel';
+import { Button } from '@/components/ui/Button';
+import { Section } from '@/components/ui/Section/Section';
+import { UserCardFull } from '@/components/UserCardFull/UserCardFull';
+import type { SkillTagItem } from '@/entities/categories/model/types';
+import type { UserCardFullProps } from '@/components/UserCardFull/types';
+import type { GenderRadioValue } from '@/components/ui/GenderRadio';
+import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio';
+import { categories } from '@/entities/categories/model/categories';
+import { subcategories } from '@/entities/categories/model/subcategories';
+import { cities } from '@/entities/city/model/cities';
+import { toUserCardProps } from '@/entities/user/lib/userCardProps';
+import type { User } from '@/entities/user';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useFavorite } from '@/features/favorites/model/useFavorite';
 import {
   loadUsers,
   selectUsers,
   selectUsersError,
   selectUsersStatus,
-} from '@/store/slices/usersSlice/usersSlice'
+} from '@/store/slices/usersSlice/usersSlice';
 import {
   loadSkills,
   selectSkills,
   selectSkillsError,
   selectSkillsLoading,
-} from '@/store/slices/skillsSlice'
-import { ROUTES } from '@/shared/lib/constants'
-import type { Skill } from '@/shared/types'
-import styles from './CatalogPage.module.css'
-
+} from '@/store/slices/skillsSlice';
+import { ROUTES } from '@/shared/lib/constants';
+import type { Skill } from '@/shared/types';
+import styles from './CatalogPage.module.css';
+import {ActiveFiltersList} from '../../widgets/ActiveFiltersList/ActiveFiltersList.tsx';
 const SUBCATEGORY_MAP = new Map(subcategories.map((item) => [item.id, item]))
 
 const SECTION_PREVIEW_COUNT = 3
@@ -60,6 +60,7 @@ function buildCardItems(
   users: readonly User[],
   skills: readonly Skill[],
   filters: CatalogFilters,
+  isSearchActive = false,
 ): UserCardFullProps[] {
   const skillsByAuthor = new Map<string, { tags: SkillTagItem[]; subIds: string[] }>()
 
@@ -93,6 +94,7 @@ function buildCardItems(
       const teachSubIds = skillsByAuthor.get(user.id)?.subIds ?? []
       const learnIds = user.learningSubcategoryIds ?? []
 
+      if (isSearchActive && teachTags.length === 0) return false;
       if (filters.skillType === 'teach' && teachTags.length === 0) return false
       if (filters.skillType === 'learn' && learnIds.length === 0) return false
 
@@ -196,6 +198,17 @@ function sortByCreatedAtDesc(
     const dateB = createdAtByUserId.get(b.id) ?? ''
     return dateA === dateB ? a.id.localeCompare(b.id) : dateB.localeCompare(dateA)
   })
+}
+
+function sortByCreatedAtAsc(
+  cards: readonly UserCardFullProps[],
+  createdAtByUserId: ReadonlyMap<string, string>,
+): UserCardFullProps[] {
+  return [...cards].sort((a, b) => {
+    const dateA = createdAtByUserId.get(a.id) ?? '';
+    const dateB = createdAtByUserId.get(b.id) ?? '';
+    return dateA === dateB ? a.id.localeCompare(b.id) : dateA.localeCompare(dateB);
+  });
 }
 
 function createRandom(seed: number): () => number {
@@ -310,6 +323,8 @@ function useInfiniteReveal({
 
 // ─── Страница ────────────────────────────────────────────────
 
+  type SortValue = 'new' | 'old' | 'popular';
+
 export default function CatalogPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -328,15 +343,43 @@ export default function CatalogPage() {
   const [selectedCityIds, setSelectedCityIds] = useState<string[]>([])
   const [showAllPopular, setShowAllPopular] = useState(false)
   const [showAllNewest, setShowAllNewest] = useState(false)
+  const [sort, setSort] = useState<SortValue>('new');
+
+
   // Seed фиксируется на монтировании: порядок «Рекомендуем» не меняется от лайков и ре-рендеров
   const [shuffleSeed] = useState(() => Math.floor(Math.random() * 2 ** 31))
-
+  // Фильтр каталога 
+  const [searchParams, setSearchParams] = useSearchParams();
   // Загрузка данных при монтировании
   useEffect(() => {
     if (usersStatus === 'idle') {
       void dispatch(loadUsers())
     }
   }, [dispatch, usersStatus])
+
+
+
+  
+
+  const query = searchParams.get('q') ?? '';
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const skillsForCards = useMemo(() => { 
+    if (!normalizedQuery) return skills;
+    return skills.filter((skill) =>
+      skill.title.toLowerCase().includes(normalizedQuery), 
+    );
+  }, [skills, normalizedQuery]);
+
+  const hasActiveFilters = 
+  skillType !== 'all' ||
+  selectedSkillIds.length > 0 ||
+  gender !== 'all' || 
+  selectedCityIds.length > 0;
+
+  const hasSearch = normalizedQuery.length > 0;
+  const isSearchOrFilterActive = hasSearch || hasActiveFilters;
 
   // У skillsSlice нет статуса 'idle' — грузим один раз, если данных ещё нет
   const skillsRequestedRef = useRef(false)
@@ -368,18 +411,19 @@ export default function CatalogPage() {
     setSelectedSkillIds([])
     setGender('all')
     setSelectedCityIds([])
+    setSearchParams({})
   }
 
   // Карточки
   const allCards = useMemo(
     () =>
-      buildCardItems(users, skills, {
+      buildCardItems(users, skillsForCards, {
         skillType,
         selectedSkillIds,
         gender,
         selectedCityIds,
-      }),
-    [users, skills, skillType, selectedSkillIds, gender, selectedCityIds],
+      }, hasSearch),
+    [users, skillsForCards, skillType, selectedSkillIds, gender, selectedCityIds, hasSearch],
   )
 
   const likesByUserId = useMemo(
@@ -391,6 +435,12 @@ export default function CatalogPage() {
     () => new Map(users.map((user) => [user.id, user.createdAt ?? ''])),
     [users],
   )
+
+  const sortedAllCards = useMemo(() => { 
+    if (sort === 'old') return sortByCreatedAtAsc(allCards, createdAtByUserId);
+    if (sort === 'popular') return sortByLikesDesc(allCards, likesByUserId);
+    return sortByCreatedAtDesc(allCards, createdAtByUserId);
+  }, [allCards, sort, createdAtByUserId, likesByUserId])
 
   // «Популярное»: по убыванию лайков
   const popularCards = useMemo(() => {
@@ -415,6 +465,7 @@ export default function CatalogPage() {
     gender,
     [...selectedSkillIds].sort().join(','),
     [...selectedCityIds].sort().join(','),
+    normalizedQuery,
   ].join('|')
 
   const { visibleCount, isLoadingMore, hasMore, sentinelRef } =
@@ -433,6 +484,65 @@ export default function CatalogPage() {
 
   const loadError = usersError ?? skillsError
   const showErrorState = loadError !== null && allCards.length === 0
+
+
+    const activeFilters = useMemo(() => { 
+      const list: {id: string; label: string}[] = [];
+
+      if (skillType !== 'all') { 
+        list.push({
+          id: 'skillType',
+          label: skillType === 'teach' ? 'Могу научить' : 'Хочу научиться'
+        });
+      }
+
+      selectedSkillIds.forEach((id) => { 
+        const sub = SUBCATEGORY_MAP.get(id);
+        if (sub) { 
+          list.push({id: `skill:${id}`, label: sub.name});
+        };
+      });
+
+      if (gender !== 'all') { 
+        list.push({
+          id: 'gender',
+          label: gender === 'male' ? 'Мужской' : 'Женский'
+        });
+      }
+
+     selectedCityIds.forEach((id) => { 
+      const city = cities.find((c) => c.id === id);
+      if (city) { 
+        list.push({id: `city:${id}`, label: city.name})
+      }
+     });
+
+     return list;
+
+    }, [skillType, selectedSkillIds, gender, selectedCityIds]);
+
+    const handleDeleteActiveFilter = (id: string) => { 
+      if (id === 'skillType') { 
+        setSkillType('all');
+        return;
+      }
+
+      if (id === 'gender') {
+    setGender('all');
+    return;
+  }
+
+      if (id.startsWith('skill:')) { 
+        const skillId = id.slice('skill:'.length);
+        setSelectedSkillIds((prev) => prev.filter((item) => item !== skillId));
+        return;
+      }
+
+      if (id.startsWith('city:')) { 
+        const cityId = id.slice('city:'.length);
+        setSelectedCityIds((prev) => prev.filter((item) => item !== cityId));
+      }
+    }
 
   const handleUserDetailsClick = (userId: string) => {
     navigate(ROUTES.SKILL.replace(':id', () => userId))
@@ -468,6 +578,29 @@ export default function CatalogPage() {
         <p className={styles.statusText}>Загрузка...</p>
       </div>
     )
+  } else if (isSearchOrFilterActive && allCards.length === 0) { 
+      content = ( 
+        <div className={styles.status}>
+      <p className={styles.statusText}>Ничего не найдено</p>
+    </div>
+      )
+    } else if (isSearchOrFilterActive) {
+    content = (
+      <Section title={`Подходящие предложения: ${sortedAllCards.length}`}
+          sort={{
+               label: 'Сортировка',
+        value: sort,
+        options: [
+          { value: 'new', label: 'Сначала новые' },
+          { value: 'old', label: 'Сначала старые' },
+          { value: 'popular', label: 'Сначала популярные' },
+        ],
+        onChange: (value) => setSort(value as SortValue),
+          }}
+      >
+        {renderCards(sortedAllCards)}
+      </Section>
+    )
   } else if (allCards.length === 0) {
     content = (
       <div className={styles.status}>
@@ -487,7 +620,9 @@ export default function CatalogPage() {
               Повторить
             </Button>
           </div>
-        )}
+        )} 
+
+      
 
         <Section
           title="Популярное"
@@ -548,7 +683,15 @@ export default function CatalogPage() {
         onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
       />
 
-      <div className={styles.sections}>{content}</div>
+      <div className={styles.sections}>
+        {activeFilters.length > 0 && ( 
+          <ActiveFiltersList 
+          filters={activeFilters}
+          onDelete={handleDeleteActiveFilter}
+          />
+        )}
+        {content}
+        </div>
     </main>
   )
 }

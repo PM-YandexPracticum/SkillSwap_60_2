@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
@@ -38,6 +38,15 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
 
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
   const handleCloseSkills = () => setIsSkillsOpen(false)
+
+  useEffect(() => { 
+    if (!onSearch) return ;
+    const timer =  setTimeout(() => {
+        onSearch(searchQuery)
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery, onSearch]);
 
   return (
     <header className={styles.header}>
