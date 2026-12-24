@@ -73,10 +73,10 @@ function buildCardItems(
 
     entry.tags.push({
       id: skill.id,
-      name: sub?.name ?? skill.title,
+      name: skill.title,
       categoryId: sub?.categoryId ?? 'education',
     })
-    entry.subIds.push(skill.subcategoryId)
+    entry.subIds.push(skill.title)
     skillsByAuthor.set(skill.authorId, entry)
   }
 
@@ -86,10 +86,7 @@ function buildCardItems(
         return false
       }
 
-      if (
-        filters.selectedCityIds.length > 0 &&
-        !filters.selectedCityIds.includes(user.cityId)
-      ) {
+      if (filters.selectedCityIds.length > 0 && !filters.selectedCityIds.includes(user.cityId)) {
         return false
       }
 
@@ -101,12 +98,8 @@ function buildCardItems(
       if (filters.skillType === 'learn' && learnIds.length === 0) return false
 
       if (filters.selectedSkillIds.length > 0) {
-        const matchesTeach = teachSubIds.some((id) =>
-          filters.selectedSkillIds.includes(id),
-        )
-        const matchesLearn = learnIds.some((id) =>
-          filters.selectedSkillIds.includes(id),
-        )
+        const matchesTeach = teachSubIds.some((id) => filters.selectedSkillIds.includes(id))
+        const matchesLearn = learnIds.some((id) => filters.selectedSkillIds.includes(id))
 
         if (filters.skillType === 'teach' && !matchesTeach) return false
         if (filters.skillType === 'learn' && !matchesLearn) return false
@@ -141,12 +134,7 @@ interface CatalogCardProps extends UserCardFullProps {
 }
 
 function CatalogCard({ onDetailsClick, ...card }: CatalogCardProps) {
-  return (
-    <UserCardFull
-      {...card}
-      onDetailsClick={onDetailsClick}
-    />
-  )
+  return <UserCardFull {...card} onDetailsClick={onDetailsClick} />
 }
 
 // ─── Сортировки и перемешивание ──────────────────────────────
@@ -347,13 +335,8 @@ export default function CatalogPage() {
     if (!skillsLoading) void dispatch(loadSkills())
   }
 
-  const toggleId = (
-    id: string,
-    setter: Dispatch<SetStateAction<string[]>>,
-  ) => {
-    setter((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    )
+  const toggleId = (id: string, setter: Dispatch<SetStateAction<string[]>>) => {
+    setter((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
   }
 
   const handleResetFilters = () => {
@@ -375,10 +358,7 @@ export default function CatalogPage() {
     [users, skills, skillType, selectedSkillIds, gender, selectedCityIds],
   )
 
-  const likesByUserId = useMemo(
-    () => countLikesByTargetId(favoritesByUser),
-    [favoritesByUser],
-  )
+  const likesByUserId = useMemo(() => countLikesByTargetId(favoritesByUser), [favoritesByUser])
 
   const createdAtByUserId = useMemo(
     () => new Map(users.map((user) => [user.id, user.createdAt ?? ''])),
@@ -410,13 +390,12 @@ export default function CatalogPage() {
     [...selectedCityIds].sort().join(','),
   ].join('|')
 
-  const { visibleCount, isLoadingMore, hasMore, sentinelRef } =
-    useInfiniteReveal({
-      pageSize: RECOMMENDED_PAGE_SIZE,
-      total: recommendedCards.length,
-      resetKey: filtersKey,
-      delayMs: RECOMMENDED_DELAY_MS,
-    })
+  const { visibleCount, isLoadingMore, hasMore, sentinelRef } = useInfiniteReveal({
+    pageSize: RECOMMENDED_PAGE_SIZE,
+    total: recommendedCards.length,
+    resetKey: filtersKey,
+    delayMs: RECOMMENDED_DELAY_MS,
+  })
 
   const visibleRecommendedCards = recommendedCards.slice(0, visibleCount)
 
@@ -434,11 +413,7 @@ export default function CatalogPage() {
   const renderCards = (items: readonly UserCardFullProps[]) => (
     <div className={styles.grid}>
       {items.map((user) => (
-        <CatalogCard
-          key={user.id}
-          {...user}
-          onDetailsClick={handleSkillDetailsClick}
-        />
+        <CatalogCard key={user.id} {...user} onDetailsClick={handleSkillDetailsClick} />
       ))}
     </div>
   )
@@ -448,9 +423,7 @@ export default function CatalogPage() {
   if (showErrorState) {
     content = (
       <div className={styles.status} role="alert">
-        <p className={styles.statusText}>
-          {loadError ?? 'Не удалось загрузить данные каталога'}
-        </p>
+        <p className={styles.statusText}>{loadError ?? 'Не удалось загрузить данные каталога'}</p>
         <Button onClick={handleRetry}>Повторить</Button>
       </div>
     )
@@ -487,6 +460,7 @@ export default function CatalogPage() {
           action={{
             label: showAllPopular ? 'Свернуть' : 'Смотреть все',
             onClick: () => setShowAllPopular((prev) => !prev),
+            expanded: showAllPopular,
           }}
         >
           {renderCards(popularCards)}
@@ -497,6 +471,7 @@ export default function CatalogPage() {
           action={{
             label: showAllNewest ? 'Свернуть' : 'Смотреть все',
             onClick: () => setShowAllNewest((prev) => !prev),
+            expanded: showAllNewest,
           }}
         >
           {renderCards(newestCards)}
@@ -505,13 +480,7 @@ export default function CatalogPage() {
         <Section title="Рекомендуем">
           {renderCards(visibleRecommendedCards)}
 
-          {hasMore && (
-            <div
-              ref={sentinelRef}
-              className={styles.sentinel}
-              aria-hidden="true"
-            />
-          )}
+          {hasMore && <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />}
 
           {isLoadingMore && (
             <div className={styles.loaderRow} role="status" aria-live="polite">
@@ -545,8 +514,8 @@ export default function CatalogPage() {
         <div className={styles.sections}>{content}</div>
       </main>
       {isRegistrationSuccess && (
-          <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
-        )}
-      </>
+        <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
+      )}
+    </>
   )
 }
