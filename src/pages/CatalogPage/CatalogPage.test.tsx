@@ -3,11 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
+import { describe, expect, it, beforeAll } from 'vitest'
 import CatalogPage from './index';
-import usersReducer from '../../store/slices/usersSlice/usersSlice.ts';
-import skillsReducer from '../../store/slices/skillsSlice/skillsSlice.ts';
-import favoritesReducer from '../../store/slices/favoritesSlice/favoritesSlice.ts';
-import {authReducer} from '../../store/slices/authSlice/authSlice.ts';
+import usersReducer from '../../store/slices/usersSlice/usersSlice.ts'
+import skillsReducer from '../../store/slices/skillsSlice/skillsSlice.ts'
+import favoritesReducer from '../../store/slices/favoritesSlice/favoritesSlice.ts'
+import authReducer from '../../store/slices/authSlice/authSlice.ts';
 
 beforeAll(() => {
   class MockIntersectionObserver {
@@ -19,30 +20,11 @@ beforeAll(() => {
     MockIntersectionObserver as unknown as typeof IntersectionObserver;
 });
 
-function renderPage(preloadedState?: any) {
-  const store = configureStore({
-    reducer: {
-      users: usersReducer,
-      skills: skillsReducer,
-      favorites: favoritesReducer,
-      auth: authReducer,
-    },
-    preloadedState,
-  });
-
-  return render(
-    <Provider store={store}>
-      <MemoryRouter>
-        <CatalogPage />
-      </MemoryRouter>
-    </Provider>,
-  );
-}
-
 const mockUsers = [
   {
     id: 'u1',
     name: 'Иван',
+    email: 'ivan@example.com',
     cityId: 'moscow',
     gender: 'male',
     birthDate: '1990-05-15',
@@ -54,6 +36,7 @@ const mockUsers = [
   {
     id: 'u2',
     name: 'Анна',
+    email: 'anna@example.com',
     cityId: 'kazan',
     gender: 'female',
     birthDate: '1999-08-20',
@@ -62,7 +45,7 @@ const mockUsers = [
     learningSubcategoryIds: ['photography'],
     createdAt: '2024-03-22T12:15:00.000Z',
   },
-];
+]
 
 const mockSkills = [
   {
@@ -85,16 +68,45 @@ const mockSkills = [
   },
 ];
 
-const baseState = {
-  users: { items: mockUsers, status: 'succeeded' as const, error: null },
-  skills: { items: mockSkills, loading: false, error: null },
-  favorites: { byUser: {}, status: 'succeeded' as const, error: null },
-};
+function renderPage() {
+  const store = configureStore({
+    reducer: {
+      users: usersReducer,
+      skills: skillsReducer,
+      favorites: favoritesReducer,
+      auth: authReducer,
+    },
+  })
 
+  store.dispatch({
+    type: 'users/loadUsers/fulfilled',
+    payload: { items: mockUsers, status: 'succeeded', error: null },
+  })
+  store.dispatch({
+    type: 'skills/loadSkills/fulfilled',
+    payload: { items: mockSkills, loading: false, error: null },
+  })
+  store.dispatch({
+    type: 'favorites/setFavorites',
+    payload: { byUser: {}, status: 'succeeded', error: null },
+  })
+  store.dispatch({
+    type: 'auth/setSession',
+    payload: { isRegistrationSuccess: false, session: null, isRestored: true },
+  })
+
+  return render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>
+    </Provider>,
+  )
+}
 
 describe('CatalogPage', () => {
  it('сочетание фильтров: teach + Москва', async () => {
-  renderPage(baseState);
+  renderPage();
   await userEvent.click(screen.getByRole('radio', { name: /могу научить/i }));
   await userEvent.click(screen.getByRole('checkbox', { name: /москва/i }));
 
@@ -104,7 +116,7 @@ describe('CatalogPage', () => {
 });
 
 it('удаление чипа', async () => {
-  renderPage(baseState);
+  renderPage();
   await userEvent.click(screen.getByRole('radio', { name: /могу научить/i }));
   expect(screen.getByLabelText(/Удалить фильтр: Могу научить/i)).toBeInTheDocument();
   await userEvent.click(screen.getByLabelText(/Удалить фильтр: Могу научить/i));
@@ -113,7 +125,7 @@ it('удаление чипа', async () => {
 });
 
 it('сброс фильтров возвращает три секции', async () => {
-  renderPage(baseState);
+  renderPage();
   await userEvent.click(screen.getByRole('radio', { name: /могу научить/i }));
   expect(screen.queryByText('Популярное')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: /сбросить/i }));
@@ -123,7 +135,7 @@ it('сброс фильтров возвращает три секции', async
 });
 
 it('счётчик результатов', async () => {
-  renderPage(baseState);
+  renderPage();
   await userEvent.click(screen.getByRole('radio', { name: /могу научить/i }));
   await userEvent.click(screen.getByRole('checkbox', { name: /москва/i }));
   expect(await screen.findByText(/Подходящие предложения/)).toHaveTextContent('1');

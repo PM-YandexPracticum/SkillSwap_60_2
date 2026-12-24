@@ -39,14 +39,14 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
   const handleCloseSkills = () => setIsSkillsOpen(false)
 
-  useEffect(() => { 
-    if (!onSearch) return ;
-    const timer =  setTimeout(() => {
-        onSearch(searchQuery)
-    }, 300);
+  useEffect(() => {
+    if (!onSearch) return
+    const timer = setTimeout(() => {
+      onSearch(searchQuery)
+    }, 300)
 
-    return () => clearTimeout(timer);
-  }, [searchQuery, onSearch]);
+    return () => clearTimeout(timer)
+  }, [searchQuery, onSearch])
 
   return (
     <header className={styles.header}>
@@ -74,7 +74,7 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
             {isSkillsOpen && (
               <div className={styles.skillDropdown}>
                 <SkillsDropdown onClose={handleCloseSkills}>
-                  <SkillsDirectory variant="dropdown"/>
+                  <SkillsDirectory variant="dropdown" />
                 </SkillsDropdown>
               </div>
             )}
@@ -82,11 +82,7 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
         </nav>
 
         <div className={styles.search}>
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            onSearch={onSearch}
-          />
+          <SearchInput value={searchQuery} onChange={setSearchQuery} onSearch={onSearch} />
         </div>
 
         <div className={styles.actions}>
@@ -132,7 +128,10 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
             </>
           ) : (
             <>
-              <Button className={styles.loginBtn} onClick={onLogin ?? (() => openAuth(ROUTES.LOGIN))}>
+              <Button
+                className={styles.loginBtn}
+                onClick={onLogin ?? (() => openAuth(ROUTES.LOGIN))}
+              >
                 Войти
               </Button>
               <Button className={styles.registerBtn} onClick={() => openAuth(ROUTES.REGISTER)}>
