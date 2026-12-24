@@ -9,6 +9,7 @@
 .mainImage {
   position: relative;
   flex: 1;
+  min-width: 324px;
   height: 100%;
   border-radius: var(--radius-lg);
   overflow: hidden;

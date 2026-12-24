@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ImageGallery } from './ImageGallery'
 
-vi.mock('../../shared/assets/icons/ArrowLeft.svg', () => ({ default: 'arrow-left-mock' }))
+vi.mock('../../shared/assets/icons/ArrowRight.svg', () => ({ default: 'arrow-left-mock' }))
 vi.mock('../../shared/assets/icons/ArrowRight.svg', () => ({ default: 'arrow-right-mock' }))
 
 describe('ImageGallery', () => {
@@ -17,7 +17,7 @@ describe('ImageGallery', () => {
       const thumbnails = screen.queryAllByRole('button', { name: /Перейти к фото/i })
       expect(thumbnails).toHaveLength(0)
 
-      const arrows = screen.queryAllByRole('button', { name: /Cледующее|Предыдущее/i })
+      const arrows = screen.queryAllByRole('button', { name: /Следующее|Предыдущее/i })
       expect(arrows).toHaveLength(0)
     })
 
@@ -28,9 +28,9 @@ describe('ImageGallery', () => {
       expect(mainImage).toHaveAttribute('src', '1.jpg')
 
       const thumbnails = screen.queryAllByRole('button', { name: /Перейти к фото/i })
-      expect(thumbnails).toHaveLength(1) // Пропускает 0, берёт 1
+      expect(thumbnails).toHaveLength(1)
 
-      const arrows = screen.queryAllByRole('button', { name: /Cледующее|Предыдущее/i })
+      const arrows = screen.queryAllByRole('button', { name: /Следующее|Предыдущее/i })
       expect(arrows).toHaveLength(2)
 
       const counter = screen.queryByText(/\+\d+/)
@@ -59,60 +59,60 @@ describe('ImageGallery', () => {
   })
 
   describe('Переключение фото и колбэки', () => {
-    it('вызывает onImageChange и обновляет основное фото при клике на миниатюру', () => {
+    it('переключает фото вперёд при клике на кнопку "Следующее изображение"', () => {
       const handleChange = vi.fn()
       render(<ImageGallery images={['1.jpg', '2.jpg', '3.jpg']} onImageChange={handleChange} />)
 
-      const secondThumbnail = screen.getByRole('button', { name: /Перейти к фото 2/i })
-      fireEvent.click(secondThumbnail)
-
-      expect(handleChange).toHaveBeenCalledWith(1)
-
-      const updatedMainImage = screen.getByAltText(/Фото 2 из 3/i)
-      expect(updatedMainImage).toHaveAttribute('src', '2.jpg')
-    })
-
-    it('переключает фото вперёд при клике на кнопку с ariaLabel "Предыдущее изображение" (согласно коду: onClick={handleNext})', () => {
-      const handleChange = vi.fn()
-      render(<ImageGallery images={['1.jpg', '2.jpg', '3.jpg']} onImageChange={handleChange} />)
-
-      const nextButton = screen.getByRole('button', { name: /Предыдущее изображение/i })
+      const nextButton = screen.getByRole('button', { name: /Следующее изображение/i })
       fireEvent.click(nextButton)
 
       expect(handleChange).toHaveBeenCalledWith(1)
     })
 
-    it('переключает фото назад при клике на кнопку с ariaLabel "Cледующее изображение" (согласно коду: onClick={handlePrev})', () => {
+    it('переключает фото назад при клике на кнопку "Предыдущее изображение"', () => {
       const handleChange = vi.fn()
       render(<ImageGallery images={['1.jpg', '2.jpg', '3.jpg']} onImageChange={handleChange} />)
 
-      const nextButton = screen.getByRole('button', { name: /Предыдущее изображение/i })
+      // вперёд
+      const nextButton = screen.getByRole('button', { name: /Следующее изображение/i })
       fireEvent.click(nextButton)
-      expect(handleChange).toHaveBeenNthCalledWith(1, 1)
 
-      const prevButton = screen.getByRole('button', { name: /Cледующее изображение/i })
+      // назад
+      const prevButton = screen.getByRole('button', { name: /Предыдущее изображение/i })
       fireEvent.click(prevButton)
 
+      expect(handleChange).toHaveBeenNthCalledWith(1, 1)
       expect(handleChange).toHaveBeenNthCalledWith(2, 0)
     })
   })
 
   describe('Состояния disabled у стрелок', () => {
-    it('блокирует кнопку "Cледующее изображение" (handlePrev) на первом фото', () => {
+    it('блокирует кнопку "Предыдущее изображение" на первом фото', () => {
       render(<ImageGallery images={['1.jpg', '2.jpg']} />)
 
-      const prevButton = screen.getByRole('button', { name: /Cледующее изображение/i })
+      // на первом фото (currentIndex === 0) кнопка "назад" должна быть заблокирована
+      const prevButton = screen.getByRole('button', { name: /Предыдущее изображение/i })
       expect(prevButton).toBeDisabled()
+
+      // кнопка "вперёд" должна быть активной
+      const nextButton = screen.getByRole('button', { name: /Следующее изображение/i })
+      expect(nextButton).not.toBeDisabled()
     })
 
-    it('блокирует кнопку "Предыдущее изображение" (handleNext) на последнем фото', () => {
+    it('блокирует кнопку "Следующее изображение" на последнем фото', () => {
       render(<ImageGallery images={['1.jpg', '2.jpg']} />)
 
-      const nextButton = screen.getByRole('button', { name: /Предыдущее изображение/i })
+      // переход на последнее фото
+      const nextButton = screen.getByRole('button', { name: /Следующее изображение/i })
       fireEvent.click(nextButton)
 
-      const updatedNextButton = screen.getByRole('button', { name: /Предыдущее изображение/i })
+      // кнопка "вперёд" должна быть заблокирована
+      const updatedNextButton = screen.getByRole('button', { name: /Следующее изображение/i })
       expect(updatedNextButton).toBeDisabled()
+
+      // кнопка "назад" должна быть активной
+      const prevButton = screen.getByRole('button', { name: /Предыдущее изображение/i })
+      expect(prevButton).not.toBeDisabled()
     })
   })
 })

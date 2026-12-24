@@ -1,6 +1,6 @@
 import { IconButton } from '@/components/ui/iconbutton'
-import ArrowLeft from '../../shared/assets/icons/ArrowLeft.svg'
 import ArrowRight from '../../shared/assets/icons/ArrowRight.svg'
+import ArrowLeft from '../../shared/assets/icons/ArrowLeft.svg'
 import { useState } from 'react'
 import styles from './ImageGallery.module.css'
 
@@ -65,8 +65,8 @@ export const ImageGallery = ({ images, onImageChange }: ImageGalleryProps) => {
         {!isSingleImage && (
           <>
             <IconButton
-              icon={<img src={ArrowRight} alt="" />}
-              ariaLabel="Cледующее изображение"
+              icon={<img src={ArrowLeft} alt="" />}
+              ariaLabel="Предыдущее изображение"
               onClick={handlePrev}
               disabled={currentIndex === 0}
               variant="soft"
@@ -74,8 +74,8 @@ export const ImageGallery = ({ images, onImageChange }: ImageGalleryProps) => {
               className={styles.arrow}
             />
             <IconButton
-              icon={<img src={ArrowLeft} alt="" />}
-              ariaLabel="Предыдущее изображение"
+              icon={<img src={ArrowRight} alt="" />}
+              ariaLabel="Следующее изображение"
               onClick={handleNext}
               disabled={currentIndex === images.length - 1}
               variant="soft"
