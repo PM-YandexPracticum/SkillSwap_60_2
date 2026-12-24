@@ -1,0 +1,16 @@
+.clock {
+  width: 20px;
+  height: 20px;
+}
+
+button.sent:disabled {
+  opacity: 1;
+}
+
+.toast {
+  position: fixed;
+  inset-block-start: 120px;
+  inset-inline-end: max(36px, calc((100% - 1368px) / 2));
+  width: min(436px, calc(100% - 72px));
+  z-index: 20;
+}

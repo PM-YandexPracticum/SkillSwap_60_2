@@ -1,14 +1,9 @@
 import { Button } from '@/components/ui/Button'
+import clockIcon from '@/shared/assets/icons/clock.svg'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
 import type { SkillTagItem } from '@/entities/categories/model/types'
 import type { UserCardFullProps } from './types'
 import { useFavorite } from '@/shared/hooks/useFavorite'
-import { useState } from 'react'
-import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { sendSwapRequest } from '@/store/slices/requestsSlice/requestsThunks'
-import { selectRequestStatusBySkill } from '@/store/slices/requestsSlice'
-import { ExchangeSuccessModal } from '@/components/ExchangeSuccessModal'
-import { Toast } from '@/components/ui/Toast'
 import styles from './UserCardFull.module.css'
 
 const MAX_VISIBLE_TAGS = 2
@@ -64,34 +59,17 @@ export function UserCardFull({
   location,
   teachSkills,
   learnSubcategories,
+  exchangeProposed = false,
   onLikeChange,
   onDetailsClick,
   className,
 }: UserCardFullProps) {
+  const skillId = teachSkills[0]?.id
   const { isLiked, likeCount, handleToggle } = useFavorite(id)
-  const dispatch = useAppDispatch()
-  const currentUserId = useAppSelector((state) => state.auth.session?.id)
-  const requestStatus = useAppSelector((state) =>
-    selectRequestStatusBySkill(state, id),
-  )
-  const [isSuccessOpen, setIsSuccessOpen] = useState(false)
-  const [isToastVisible, setIsToastVisible] = useState(false)
+
   const handleLikeChange = (nextIsLiked: boolean) => {
     onLikeChange?.(nextIsLiked)
     handleToggle()
-  }
-
-  const handleExchange = () => {
-    if (!currentUserId || requestStatus) return
-    void dispatch(
-      sendSwapRequest({
-        fromUserId: currentUserId,
-        toUserId: id,
-        skillId: id,
-      }),
-    )
-    setIsSuccessOpen(true)
-    setIsToastVisible(true)
   }
 
   return (
@@ -121,33 +99,14 @@ export function UserCardFull({
       </div>
 
       <Button
-        variant="primary"
+        disabled={!skillId}
+        onClick={skillId ? () => onDetailsClick?.(skillId) : undefined}
+        variant={exchangeProposed ? 'outline' : 'primary'}
         className={styles.detailsButton}
-        onClick={() => onDetailsClick?.(id)}
       >
-        Подробнее
+        {exchangeProposed && <img className={styles.clock} src={clockIcon} alt="" />}
+        {exchangeProposed ? 'Обмен предложен' : 'Подробнее'}
       </Button>
-      {currentUserId && (
-        <Button
-          variant="outline"
-          className={styles.detailsButton}
-          disabled={Boolean(requestStatus)}
-          onClick={handleExchange}
-        >
-          {requestStatus ? 'Обмен предложен' : 'Предложить обмен'}
-        </Button>
-      )}
-      {isSuccessOpen && (
-        <ExchangeSuccessModal onClose={() => setIsSuccessOpen(false)} />
-      )}
-      {isToastVisible && (
-        <Toast
-          title={`Вы предложили обмен ${name}`}
-          userId={id}
-          onNavigate={() => undefined}
-          onClose={() => setIsToastVisible(false)}
-        />
-      )}
     </article>
   )
 }

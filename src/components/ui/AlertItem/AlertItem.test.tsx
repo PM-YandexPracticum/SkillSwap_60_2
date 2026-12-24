@@ -15,10 +15,9 @@ describe('AlertItem', () => {
   it('passes the user id and invokes close independently', () => {
     const onClick = vi.fn()
     const onClose = vi.fn()
-    render(<AlertItem icon={<span />} title="Обмен" action={{ userId: 'u1', onClick }} onClose={onClose} />)
+    render(<AlertItem icon={<span />} title="Обмен" action={{ onClick }} onClose={onClose} />)
     fireEvent.click(screen.getByRole('button', { name: 'Перейти' }))
     expect(onClick).toHaveBeenCalledOnce()
-    expect(onClick).toHaveBeenCalledWith('u1')
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть уведомление' }))
     expect(onClose).toHaveBeenCalledOnce()

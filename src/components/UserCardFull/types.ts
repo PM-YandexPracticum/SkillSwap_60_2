@@ -5,10 +5,12 @@ export interface UserCardFullProps {
   name: string
   avatarUrl: string | null
   location?: string
+  gender?: 'male' | 'female' | 'other'
   teachSkills: readonly SkillTagItem[]
   learnSubcategories: readonly SkillTagItem[]
   isLiked?: boolean
   onLikeChange?: (nextIsLiked: boolean) => void
-  onDetailsClick?: (userId: string) => void
+  onDetailsClick?: (skillId: string) => void
+  exchangeProposed?: boolean
   className?: string
 }

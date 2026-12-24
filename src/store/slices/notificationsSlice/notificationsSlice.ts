@@ -9,6 +9,7 @@ export interface Notification {
   message: string
   isRead: boolean
   createdAt: string
+  skillId?: string
 }
 
 interface NotificationsState {

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState, useCallback } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
 import { SkillsDropdown } from '@/components/SkillsDropdown/SkillsDropdown'
@@ -11,6 +11,7 @@ import { ROUTES } from '@/shared/lib/constants'
 import { NotificationDropdown } from '@/components/NotificationDropdown'
 import type { NotificationData } from '@/components/ui/NotificationItem'
 import type { Notification } from '@/store/slices/notificationsSlice'
+import { formatNotificationDate } from '@/shared/lib/helpers'
 
 import chevronDown from '@/shared/assets/icons/chevron-down.svg'
 import chevronUp from '@/shared/assets/icons/chevron-up.svg'
@@ -48,18 +49,52 @@ export const Header = ({
   const [isSkillsOpen, setIsSkillsOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
 
   const location = useLocation()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const isFavoritesPage = location.pathname === ROUTES.FAVORITES
+
+  const queryFromUrl = isFavoritesPage ? searchParams.get('q') ?? '' : ''
+  const [searchQuery, setSearchQuery] = useState(queryFromUrl)
+
+  useEffect(() => {
+    setSearchQuery(queryFromUrl)
+  }, [isFavoritesPage, queryFromUrl])
+
+  const applyFavoritesSearch = useCallback((value: string) => {
+    const query = value.trim()
+    if (query === queryFromUrl) return
+
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+
+      if (query) {
+        next.set('q', query)
+      } else {
+        next.delete('q')
+      }
+
+      return next
+    }, { replace: true })
+  }, [queryFromUrl, setSearchParams])
+
+  useEffect(() => {
+    if (!isFavoritesPage || searchQuery.trim() === queryFromUrl) return
+
+    const timer = setTimeout(() => applyFavoritesSearch(searchQuery), 300)
+    return () => clearTimeout(timer)
+  }, [isFavoritesPage, searchQuery, queryFromUrl, applyFavoritesSearch])
+
   const openAuth = (path: string) => navigate(path, { state: { from: location } })
   const notificationData: NotificationData[] = notifications.map((item) => ({
     id: item.id,
     userId: item.userId,
     title: item.message,
-    date: item.createdAt,
+    date: formatNotificationDate(item.createdAt),
     isRead: item.isRead,
+    skillId: item.skillId,
   }))
 
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
@@ -91,7 +126,7 @@ export const Header = ({
             {isSkillsOpen && (
               <div className={styles.skillDropdown}>
                 <SkillsDropdown onClose={handleCloseSkills}>
-                  <SkillsDirectory variant="dropdown"/>
+                  <SkillsDirectory variant="dropdown" />
                 </SkillsDropdown>
               </div>
             )}
@@ -102,7 +137,7 @@ export const Header = ({
           <SearchInput
             value={searchQuery}
             onChange={setSearchQuery}
-            onSearch={onSearch}
+            onSearch={isFavoritesPage ? applyFavoritesSearch : onSearch}
           />
         </div>
 
@@ -132,7 +167,10 @@ export const Header = ({
                     <NotificationDropdown
                       notifications={notificationData}
                       onRead={(id) => onReadNotification?.(id)}
-                      onNavigate={(userId) => navigate(ROUTES.PROFILE.replace(':id', userId))}
+                      onNavigate={(skillId) => {
+                        setIsNotificationsOpen(false)
+                        navigate(ROUTES.SKILL.replace(':id', () => skillId))
+                      }}
                       onReadAll={() => onReadAllNotifications?.()}
                       onClear={() => onClearNotifications?.()}
                     />

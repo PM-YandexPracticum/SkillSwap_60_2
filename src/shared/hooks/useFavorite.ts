@@ -24,7 +24,7 @@ export function useFavorite(targetUserId: string): UseFavoriteResult {
 
   const handleToggle = useCallback(() => {
     if (!isAuthenticated || !currentUserId) {
-      navigate('/login', { state: { from: location } })
+      navigate('/register', { state: { from: location } })
       return
     }
 

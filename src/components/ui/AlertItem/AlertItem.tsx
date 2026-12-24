@@ -10,7 +10,7 @@ export interface AlertItemProps {
   description?: string
   date?: string
   variant?: 'notification' | 'toast'
-  action?: { userId: string; onClick: (userId: string) => void; label?: string }
+  action?: { onClick: () => void; label?: string }
   onClose?: () => void
 }
 
@@ -37,7 +37,7 @@ export function AlertItem({
         )}
       </div>
       {action && (
-        <Button className={styles.action} onClick={() => action.onClick(action.userId)}>
+        <Button className={styles.action} onClick={action.onClick}>
           {action.label ?? 'Перейти'}
         </Button>
       )}

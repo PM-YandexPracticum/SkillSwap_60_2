@@ -8,7 +8,6 @@
   padding: var(--space-xl);
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
   animation: fadeIn 0.2s ease-out;
 }
 
@@ -71,5 +70,39 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+
+@media (width <= 1024px) {
+  .modal {
+    max-width: 488px;
+    padding: var(--space-lg);
+  }
+
+  .title {
+    font-size: var(--font-size-lg);
+  }
+
+  .subtitle {
+    font-size: var(--font-size-base);
+  }
+
+  .closeButton {
+    top: var(--space-sm);
+    right: var(--space-sm);
+    width: 40px;
+    height: 40px;
+    font-size: 32px;
+    line-height: 32px;
+  }
+
+  .footer {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .footer > * {
+    width: 100%;
   }
 }

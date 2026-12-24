@@ -8,6 +8,7 @@ export interface NotificationData {
   description?: string
   date?: string
   isRead: boolean
+  skillId?: string
 }
 
 export interface NotificationItemProps {
@@ -17,7 +18,7 @@ export interface NotificationItemProps {
 }
 
 export function NotificationItem({ notification, onRead, onNavigate }: NotificationItemProps) {
-  const { id, userId, title, description, date, isRead } = notification
+  const { id, skillId, title, description, date, isRead } = notification
 
   return (
     <AlertItem
@@ -25,13 +26,12 @@ export function NotificationItem({ notification, onRead, onNavigate }: Notificat
       title={title}
       description={description}
       date={date}
-      action={isRead ? undefined : {
-        userId,
-        onClick: (targetUserId) => {
+      action={!isRead && skillId ? {
+        onClick: () => {
           onRead(id)
-          onNavigate(targetUserId)
+          onNavigate(skillId)
         },
-      }}
+      } : undefined}
     />
   )
 }

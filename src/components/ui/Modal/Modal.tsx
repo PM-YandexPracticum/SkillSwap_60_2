@@ -13,6 +13,7 @@ export interface ModalProps {
   children?: ReactNode
   footer?: ReactNode
   showCloseButton?: boolean
+  ariaLabel?: string
 }
 
 export const Modal = (props: ModalProps) => {
@@ -23,6 +24,7 @@ export const Modal = (props: ModalProps) => {
     children,
     footer,
     className,
+    ariaLabel,
     overlayClassName,
     showCloseButton = false,
   } = props
@@ -102,7 +104,7 @@ export const Modal = (props: ModalProps) => {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={ariaLabel ?? title}
         tabIndex={-1}
         className={[styles.modal, className].filter(Boolean).join(' ')}
         onClick={(e) => e.stopPropagation()}

@@ -1,0 +1,17 @@
+.createSkillPageContainer {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 44px 36px 60px;
+}
+
+.createSkillPageContent { 
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 60px;
+}
+
+.skillCreatePageButton { 
+    width: 100%;
+}

@@ -4,7 +4,7 @@ import styles from './NotificationDropdown.module.css'
 export interface NotificationDropdownProps {
   notifications: readonly NotificationData[]
   onRead: (id: string) => void
-  onNavigate: (userId: string) => void
+  onNavigate: (skillId: string) => void
   onReadAll: () => void
   onClear: () => void
 }

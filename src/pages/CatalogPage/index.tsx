@@ -23,6 +23,7 @@ import { subcategories } from '@/entities/categories/model/subcategories'
 import { cities } from '@/entities/city/model/cities'
 import { toUserCardProps } from '@/entities/user/lib/userCardProps'
 import type { User } from '@/entities/user'
+import { selectRequestStatusBySkill } from '@/store/slices/requestsSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
   loadUsers,
@@ -141,10 +142,16 @@ interface CatalogCardProps extends UserCardFullProps {
 }
 
 function CatalogCard({ onDetailsClick, ...card }: CatalogCardProps) {
+  const skillId = card.teachSkills[0]?.id
+  const exchangeProposed = useAppSelector((state) =>
+    Boolean(state.auth.session && skillId && selectRequestStatusBySkill(state, skillId)),
+  )
+
   return (
     <UserCardFull
       {...card}
       onDetailsClick={onDetailsClick}
+      exchangeProposed={exchangeProposed}
     />
   )
 }
@@ -427,8 +434,8 @@ export default function CatalogPage() {
   const loadError = usersError ?? skillsError
   const showErrorState = loadError !== null && allCards.length === 0
 
-  const handleUserDetailsClick = (userId: string) => {
-    navigate(ROUTES.SKILL.replace(':id', () => userId))
+  const handleSkillDetailsClick = (skillId: string) => {
+    navigate(ROUTES.SKILL.replace(':id', () => skillId))
   }
 
   const renderCards = (items: readonly UserCardFullProps[]) => (
@@ -437,7 +444,7 @@ export default function CatalogPage() {
         <CatalogCard
           key={user.id}
           {...user}
-          onDetailsClick={handleUserDetailsClick}
+          onDetailsClick={handleSkillDetailsClick}
         />
       ))}
     </div>

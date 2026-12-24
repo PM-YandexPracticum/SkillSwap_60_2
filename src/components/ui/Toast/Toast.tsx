@@ -14,7 +14,7 @@ export function Toast({ title, userId, onNavigate, onClose }: ToastProps) {
       variant="toast"
       icon={<img src={ideaIcon} alt="" />}
       title={title}
-      action={{ userId, onClick: onNavigate }}
+      action={{ onClick: () => onNavigate(userId) }}
       onClose={onClose}
     />
   )
