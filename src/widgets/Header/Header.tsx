@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState, useCallback } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
 import { SkillsDropdown } from '@/components/SkillsDropdown/SkillsDropdown'
@@ -29,11 +29,44 @@ interface HeaderProps {
 export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps) => {
   const [isSkillsOpen, setIsSkillsOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
 
   const location = useLocation()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const isFavoritesPage = location.pathname === ROUTES.FAVORITES
+
+  const queryFromUrl = isFavoritesPage ? searchParams.get('q') ?? '' : ''
+  const [searchQuery, setSearchQuery] = useState(queryFromUrl)
+
+  useEffect(() => {
+    setSearchQuery(queryFromUrl)
+  }, [isFavoritesPage, queryFromUrl])
+
+  const applyFavoritesSearch = useCallback((value: string) => {
+    const query = value.trim()
+    if (query === queryFromUrl) return
+
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+
+      if (query) {
+        next.set('q', query)
+      } else {
+        next.delete('q')
+      }
+
+      return next
+    }, { replace: true })
+  }, [queryFromUrl, setSearchParams])
+
+  useEffect(() => {
+    if (!isFavoritesPage || searchQuery.trim() === queryFromUrl) return
+
+    const timer = setTimeout(() => applyFavoritesSearch(searchQuery), 300)
+    return () => clearTimeout(timer)
+  }, [isFavoritesPage, searchQuery, queryFromUrl, applyFavoritesSearch])
+
   const openAuth = (path: string) => navigate(path, { state: { from: location } })
 
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
@@ -65,7 +98,7 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
             {isSkillsOpen && (
               <div className={styles.skillDropdown}>
                 <SkillsDropdown onClose={handleCloseSkills}>
-                  <SkillsDirectory variant="dropdown"/>
+                  <SkillsDirectory variant="dropdown" />
                 </SkillsDropdown>
               </div>
             )}
@@ -76,7 +109,7 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
           <SearchInput
             value={searchQuery}
             onChange={setSearchQuery}
-            onSearch={onSearch}
+            onSearch={isFavoritesPage ? applyFavoritesSearch : onSearch}
           />
         </div>
 

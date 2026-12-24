@@ -5,6 +5,7 @@ export interface UserCardFullProps {
   name: string
   avatarUrl: string | null
   location?: string
+  gender?: 'male' | 'female' | 'other'
   teachSkills: readonly SkillTagItem[]
   learnSubcategories: readonly SkillTagItem[]
   isLiked?: boolean
