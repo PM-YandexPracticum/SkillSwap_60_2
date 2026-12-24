@@ -8,22 +8,23 @@ import {
   type ReactNode,
   type RefObject,
   type SetStateAction,
-} from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel';
-import { Button } from '@/components/ui/Button';
-import { Section } from '@/components/ui/Section/Section';
-import { UserCardFull } from '@/components/UserCardFull/UserCardFull';
-import type { SkillTagItem } from '@/entities/categories/model/types';
-import type { UserCardFullProps } from '@/components/UserCardFull/types';
-import type { GenderRadioValue } from '@/components/ui/GenderRadio';
-import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio';
-import { categories } from '@/entities/categories/model/categories';
-import { subcategories } from '@/entities/categories/model/subcategories';
-import { cities } from '@/entities/city/model/cities';
-import { toUserCardProps } from '@/entities/user/lib/userCardProps';
-import type { User } from '@/entities/user';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
+} from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel'
+import { Button } from '@/components/ui/Button'
+import { Section } from '@/components/ui/Section/Section'
+import { UserCardFull } from '@/components/UserCardFull/UserCardFull'
+import type { SkillTagItem } from '@/entities/categories/model/types'
+import type { UserCardFullProps } from '@/components/UserCardFull/types'
+import type { GenderRadioValue } from '@/components/ui/GenderRadio'
+import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio'
+import { categories } from '@/entities/categories/model/categories'
+import { subcategories } from '@/entities/categories/model/subcategories'
+import { cities } from '@/entities/city/model/cities'
+import { toUserCardProps } from '@/entities/user/lib/userCardProps'
+import type { User } from '@/entities/user'
+import { selectRequestStatusBySkill } from '@/store/slices/requestsSlice'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
   loadUsers,
   selectUsers,
@@ -137,7 +138,18 @@ interface CatalogCardProps extends UserCardFullProps {
 }
 
 function CatalogCard({ onDetailsClick, ...card }: CatalogCardProps) {
-  return <UserCardFull {...card} onDetailsClick={onDetailsClick} />
+  const skillId = card.teachSkills[0]?.id
+  const exchangeProposed = useAppSelector((state) =>
+    Boolean(state.auth.session && skillId && selectRequestStatusBySkill(state, skillId)),
+  )
+
+  return (
+    <UserCardFull
+      {...card}
+      onDetailsClick={onDetailsClick}
+      exchangeProposed={exchangeProposed}
+    />
+  )
 }
 
 // ─── Сортировки и перемешивание ──────────────────────────────

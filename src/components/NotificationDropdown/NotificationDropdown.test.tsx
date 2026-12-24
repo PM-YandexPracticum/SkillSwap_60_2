@@ -5,7 +5,7 @@ import type { NotificationData } from '@/components/ui/NotificationItem'
 import { NotificationDropdown } from './NotificationDropdown'
 
 const notifications: NotificationData[] = [
-  { id: 'n1', userId: 'u1', title: 'Новое', isRead: false },
+  { id: 'n1', userId: 'u1', skillId: 's1', title: 'Новое', isRead: false },
   { id: 'n2', userId: 'u2', title: 'Старое', isRead: true },
 ]
 
@@ -41,7 +41,7 @@ describe('NotificationDropdown', () => {
     }
     render(<Example />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Перейти' })[0])
-    expect(onNavigate).toHaveBeenCalledWith('u1')
+    expect(onNavigate).toHaveBeenCalledWith('s1')
     expect(within(screen.getByRole('region', { name: 'Новые уведомления' })).queryByText('Новое')).not.toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Просмотренные' })).getByText('Новое')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Прочитать все' }))

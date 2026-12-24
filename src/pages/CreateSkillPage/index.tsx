@@ -5,7 +5,7 @@ import { SkillDetails } from '@/components/SkillDetails/SkillDetails.tsx'
 import { SkillAuthorCard } from '@/widgets/SkillAuthorCard'
 import { Button } from '@/components/ui/Button'
 import { useFavorite } from '@/features/favorites/model/useFavorite'
-//import clock from "../../shared/assets/icons/clock.svg";
+import { ExchangeAction } from '@/components/ExchangeAction/ExchangeAction'
 import styles from './createSkillPage.module.css';
 
 import { fetchUsers } from '@/api/users.ts'
@@ -256,14 +256,13 @@ function SkillPageContent({ skillId }: { skillId?: string }) {
             onShare={() => {}}
             onMenu={() => {}}
             actionButton={
-              <Button
-                variant="primary"
-                size="form"
+              <ExchangeAction
+                key={skillDetails.id}
+                skillId={skillDetails.id}
+                authorId={author.id}
+                authorName={author.name}
                 className={styles.skillCreatePageButton}
-                onClick={() => console.log()}
-              >
-                Предложить обмен
-              </Button>
+              />
             }
           />
         </div>

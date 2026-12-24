@@ -104,3 +104,8 @@
   box-sizing: border-box;
   margin-top: auto;
 }
+
+.clock {
+  width: 20px;
+  height: 20px;
+}

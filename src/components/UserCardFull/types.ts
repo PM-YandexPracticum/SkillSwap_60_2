@@ -11,5 +11,6 @@ export interface UserCardFullProps {
   isLiked?: boolean
   onLikeChange?: (nextIsLiked: boolean) => void
   onDetailsClick?: (skillId: string) => void
+  exchangeProposed?: boolean
   className?: string
 }

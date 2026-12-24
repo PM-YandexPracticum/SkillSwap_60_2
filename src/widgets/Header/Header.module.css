@@ -88,6 +88,28 @@
   flex-shrink: 0;
 }
 
+.notificationWrapper {
+  position: relative;
+}
+
+.notificationDot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d32f2f;
+  pointer-events: none;
+}
+
+.notificationDropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1100;
+}
+
 .loginBtn,
 .registerBtn {
   display: inline-flex;

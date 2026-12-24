@@ -11,6 +11,8 @@ import * as authApi from '@/api/auth'
 import authReducer from '@/store/slices/authSlice/authSlice'
 import usersReducer from '@/store/slices/usersSlice/usersSlice'
 import { skillsReducer } from '@/store/slices/skillsSlice'
+import { requestsReducer } from '@/store/slices/requestsSlice'
+import { notificationsReducer } from '@/store/slices/notificationsSlice'
 
 vi.mock('@/api/users', () => ({ fetchUsers: vi.fn() }))
 
@@ -49,6 +51,8 @@ function makeStore() {
       auth: authReducer,
       users: usersReducer,
       skills: skillsReducer,
+      requests: requestsReducer,
+      notifications: notificationsReducer,
     },
   })
 }

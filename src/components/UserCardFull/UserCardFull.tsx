@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button'
+import clockIcon from '@/shared/assets/icons/clock.svg'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
 import type { SkillTagItem } from '@/entities/categories/model/types'
 import type { UserCardFullProps } from './types'
@@ -60,12 +61,14 @@ export function UserCardFull({
   location,
   teachSkills,
   learnSubcategories,
+  exchangeProposed = false,
   onLikeChange,
   onDetailsClick,
   className,
 }: UserCardFullProps) {
   const skillId = teachSkills[0]?.id
   const { isLiked, likeCount, handleToggle } = useFavorite(id)
+
   const handleLikeChange = (nextIsLiked: boolean) => {
     onLikeChange?.(nextIsLiked)
     handleToggle()
@@ -100,10 +103,11 @@ export function UserCardFull({
       <Button
         disabled={!skillId}
         onClick={skillId ? () => onDetailsClick?.(skillId) : undefined}
-        variant="primary"
+        variant={exchangeProposed ? 'outline' : 'primary'}
         className={styles.detailsButton}
       >
-        Подробнее
+        {exchangeProposed && <img className={styles.clock} src={clockIcon} alt="" />}
+        {exchangeProposed ? 'Обмен предложен' : 'Подробнее'}
       </Button>
     </article>
   )

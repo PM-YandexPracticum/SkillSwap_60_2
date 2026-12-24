@@ -6,6 +6,7 @@ import { AppRouter } from '@/components/app/providers/RouterProvider'
 import { AppInitializer } from '@/components/app/providers/AppInitializer'
 import auth from '@/store/slices/authSlice/authSlice'
 import users from '@/store/slices/usersSlice/usersSlice'
+import { notificationsReducer } from '@/store/slices/notificationsSlice'
 import { skillsReducer } from '@/store/slices/skillsSlice'
 import { fetchUsers } from '@/api/users'
 import { getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
@@ -18,7 +19,7 @@ vi.mock('@/api/skills', () => ({ fetchSkills: vi.fn().mockResolvedValue([]) }))
 
 function renderRouter() {
   const store = configureStore({
-    reducer: { auth, users, skills: skillsReducer },
+    reducer: { auth, users, skills: skillsReducer, notifications: notificationsReducer },
   })
   render(
     <Provider store={store}>

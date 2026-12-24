@@ -3,8 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { NotificationItem, type NotificationData } from './index'
 
 const notification: NotificationData = {
-  id: 'n1', userId: 'u1', title: 'Вы предложили обмен Ивану',
-  description: 'Перейдите в профиль, чтобы обсудить детали', date: 'сегодня', isRead: false,
+  id: 'n1',
+  userId: 'u1',
+  skillId: 's1',
+  title: 'Вы предложили обмен Ивану',
+  description: 'Перейдите на страницу навыка',
+  date: 'сегодня',
+  isRead: false,
 }
 
 describe('NotificationItem', () => {
@@ -17,7 +22,7 @@ describe('NotificationItem', () => {
     expect(screen.queryByRole('button', { name: 'Закрыть уведомление' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Перейти' }))
     expect(onRead).toHaveBeenCalledWith('n1')
-    expect(onNavigate).toHaveBeenCalledWith('u1')
+    expect(onNavigate).toHaveBeenCalledWith('s1')
   })
 
   it('hides the action after the parent marks the notification as read', () => {
