@@ -589,7 +589,7 @@ export default function CatalogPage() {
       <Section
         title={`Подходящие предложения: ${sortedCards.length}`}
         sort={{
-          label: 'Сортировка',
+          label: '',
           value: sort,
           options: [
             { value: 'new', label: 'Сначала новые' },
