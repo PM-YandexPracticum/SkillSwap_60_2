@@ -39,10 +39,7 @@ describe('UserCardFull', () => {
 
   it('не показывает счётчик +N, если тегов 2 или меньше', () => {
     render(
-      <UserCardFull
-        {...baseProps}
-        learnSubcategories={baseProps.learnSubcategories.slice(0, 2)}
-      />,
+      <UserCardFull {...baseProps} learnSubcategories={baseProps.learnSubcategories.slice(0, 2)} />,
     )
 
     expect(screen.queryByText(/^\+\d+$/)).not.toBeInTheDocument()
@@ -53,11 +50,7 @@ describe('UserCardFull', () => {
     const onDetailsClick = vi.fn()
 
     render(
-      <UserCardFull
-        {...baseProps}
-        onLikeChange={onLikeChange}
-        onDetailsClick={onDetailsClick}
-      />,
+      <UserCardFull {...baseProps} onLikeChange={onLikeChange} onDetailsClick={onDetailsClick} />,
     )
 
     const likeButton = screen.getByRole('button', { name: /поставить лайк, сейчас 5/i })

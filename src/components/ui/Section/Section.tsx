@@ -2,10 +2,12 @@ import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '../Button'
 import styles from './Section.module.css'
+import chevronRight from '@/shared/assets/icons/chevron-right.svg'
 
 export interface SectionAction {
   label: string
   onClick: () => void
+  expanded?: boolean
 }
 
 export interface SectionSortOption {
@@ -62,6 +64,13 @@ export function Section({ title, count, action, sort, children }: SectionProps) 
           action && (
             <Button className={styles.action} variant="outline" onClick={action.onClick}>
               {action.label}
+              <img
+                src={chevronRight}
+                alt=""
+                className={[styles.chevron, action.expanded && styles.chevronOpen]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
             </Button>
           )
         )}

@@ -75,7 +75,7 @@ function buildCardItems(
 
     entry.tags.push({
       id: skill.id,
-      name: sub?.name ?? skill.title,
+      name: skill.title,
       categoryId: sub?.categoryId ?? 'education',
     })
     entry.subIds.push(skill.subcategoryId)
@@ -618,6 +618,7 @@ export default function CatalogPage() {
           action={{
             label: showAllPopular ? 'Свернуть' : 'Смотреть все',
             onClick: () => setShowAllPopular((prev) => !prev),
+            expanded: showAllPopular,
           }}
         >
           {renderCards(popularCards)}
@@ -627,6 +628,7 @@ export default function CatalogPage() {
           action={{
             label: showAllNewest ? 'Свернуть' : 'Смотреть все',
             onClick: () => setShowAllNewest((prev) => !prev),
+            expanded: showAllNewest,
           }}
         >
           {renderCards(newestCards)}

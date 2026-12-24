@@ -18,7 +18,14 @@ export function Button({
   ...buttonProps
 }: ButtonProps) {
   const variantClassName = variant === 'outline' ? styles.outline : styles.primary
-  const buttonClassName = [styles.button, size === 'form' && styles.formSize, variantClassName, className].filter(Boolean).join(' ')
+  const buttonClassName = [
+    styles.button,
+    size === 'form' && styles.formSize,
+    variantClassName,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <button {...buttonProps} className={buttonClassName} disabled={disabled} type={type}>

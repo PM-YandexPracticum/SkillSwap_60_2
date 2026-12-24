@@ -2,6 +2,11 @@ import styles from './SkillAuthorCard.module.css'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
 import { SkillAuthorCardProps } from './lib/types'
 
+const MAX_TAG_LENGTH = 22
+
+const truncate = (text: string, max = MAX_TAG_LENGTH) =>
+  text.length > max ? `${text.slice(0, max).trimEnd()}…` : text
+
 export const SkillAuthorCard = ({
   id,
   name,
@@ -36,8 +41,13 @@ export const SkillAuthorCard = ({
           <h3 className={styles.sectionTitle}>Может научить</h3>
           <ul className={styles.tags}>
             {teachSkills.map((tag) => (
-              <li key={tag.id} className={styles.tagTeach} data-category={tag.categoryId}>
-                {tag.name}
+              <li
+                key={tag.id}
+                className={styles.tagTeach}
+                data-category={tag.categoryId}
+                title={tag.name}
+              >
+                {truncate(tag.name)}
               </li>
             ))}
           </ul>
@@ -49,7 +59,12 @@ export const SkillAuthorCard = ({
           <h3 className={styles.sectionTitle}>Хочет научиться</h3>
           <ul className={styles.tags}>
             {visibleLearnTags.map((tag) => (
-              <li key={tag.id} className={styles.tagLearn} data-category={tag.categoryId}>
+              <li
+                key={tag.id}
+                className={styles.tagLearn}
+                data-category={tag.categoryId}
+                title={tag.name}
+              >
                 {tag.name}
               </li>
             ))}
