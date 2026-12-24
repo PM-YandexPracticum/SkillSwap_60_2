@@ -9,6 +9,9 @@ import usersReducer from '../../store/slices/usersSlice/usersSlice.ts'
 import skillsReducer from '../../store/slices/skillsSlice/skillsSlice.ts'
 import favoritesReducer from '../../store/slices/favoritesSlice/favoritesSlice.ts'
 import authReducer from '../../store/slices/authSlice/authSlice.ts';
+import type { RootState } from '@/store'
+import type { User } from '@/entities/user'
+import type { Skill } from '@/shared/types'
 
 beforeAll(() => {
   class MockIntersectionObserver {
@@ -20,7 +23,7 @@ beforeAll(() => {
     MockIntersectionObserver as unknown as typeof IntersectionObserver;
 });
 
-const mockUsers = [
+const mockUsers: User[] = [
   {
     id: 'u1',
     name: 'Иван',
@@ -47,7 +50,7 @@ const mockUsers = [
   },
 ]
 
-const mockSkills = [
+const mockSkills: Skill[] = [
   {
     id: 's1',
     authorId: 'u1',
@@ -66,9 +69,16 @@ const mockSkills = [
     imageUrls: [],
     createdAt: '2026-02-04T14:15:00.000Z',
   },
-];
+]
 
 function renderPage() {
+  const preloadedState = {
+    users: { items: mockUsers, status: 'succeeded', error: null },
+    skills: { items: mockSkills, loading: false, error: null },
+    favorites: { byUser: {}, status: 'succeeded', error: null },
+    auth: { isRegistrationSuccess: false, session: null, isRestored: true },
+  } satisfies Partial<RootState>
+
   const store = configureStore({
     reducer: {
       users: usersReducer,
@@ -76,23 +86,7 @@ function renderPage() {
       favorites: favoritesReducer,
       auth: authReducer,
     },
-  })
-
-  store.dispatch({
-    type: 'users/loadUsers/fulfilled',
-    payload: { items: mockUsers, status: 'succeeded', error: null },
-  })
-  store.dispatch({
-    type: 'skills/loadSkills/fulfilled',
-    payload: { items: mockSkills, loading: false, error: null },
-  })
-  store.dispatch({
-    type: 'favorites/setFavorites',
-    payload: { byUser: {}, status: 'succeeded', error: null },
-  })
-  store.dispatch({
-    type: 'auth/setSession',
-    payload: { isRegistrationSuccess: false, session: null, isRestored: true },
+    preloadedState,
   })
 
   return render(
