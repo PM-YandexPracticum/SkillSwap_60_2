@@ -5,7 +5,7 @@ import { SkillAuthorCard } from '@/widgets/SkillAuthorCard'
 import type { SkillTagItem } from '@/entities/categories/model/types'
 
 vi.mock('@/shared/hooks/useFavorite', () => ({
-  useFavorite: () => ({ isLiked: false, handleToggle: vi.fn() }),
+  useFavorite: () => ({ isLiked: false, likeCount: 0, handleToggle: vi.fn() }),
 }))
 
 const teachSkills: SkillTagItem[] = [

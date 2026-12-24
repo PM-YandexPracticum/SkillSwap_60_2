@@ -1,7 +1,5 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AppHeader } from '@/widgets/Header/AppHeader'
-import { Footer } from '@/widgets/Footer'
 import Button from '@/components/ui/Button'
 import { FiltersPanel } from '@/widgets/FiltersPanel'
 import { ActiveFiltersList, type ActiveFilter } from '@/components/ui/ActiveFiltersList'
@@ -19,7 +17,7 @@ import { selectCurrentUser } from '@/store/slices/authSlice/authSlice'
 import { selectFavoriteUsers } from '@/store/slices/favoritesSlice/selectors'
 import { selectSkills } from '@/store/slices/skillsSlice'
 import { toUserCardProps } from '@/entities/user/lib/userCardProps'
-import type { SkillTagItem } from '@/components/UserCardFull/types'
+import type { SkillTagItem } from '@/entities/categories/model/types'
 import styles from './FavoritesPage.module.css'
 
 export interface FavoritesPageProps {
@@ -182,7 +180,6 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
 
   return (
     <>
-      <AppHeader />
       <main className={styles.favoritesPage}>
         <div className={styles.container}>
           <div className={styles.favoritesPageWrapper}>
@@ -253,7 +250,6 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
           </div>
         </div>
       </main>
-      <Footer />
     </>
   )
 }

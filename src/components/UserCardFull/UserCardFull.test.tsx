@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { UserCardFull } from './UserCardFull'
 
 vi.mock('@/shared/hooks/useFavorite', () => ({
-  useFavorite: () => ({ isLiked: false, handleToggle: vi.fn() }),
+  useFavorite: () => ({ isLiked: false, likeCount: 5, handleToggle: vi.fn() }),
 }))
 
 describe('UserCardFull', () => {
@@ -19,7 +19,6 @@ describe('UserCardFull', () => {
       { id: 'cooking', name: 'Приготовление еды', categoryId: 'home' },
       { id: 'english', name: 'Английский', categoryId: 'languages' },
     ],
-    likeCount: 5,
     isLiked: false,
   }
 

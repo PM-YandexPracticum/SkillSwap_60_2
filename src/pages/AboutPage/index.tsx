@@ -1,13 +1,10 @@
 import styles from './AboutPage.module.css'
 import { teamMembersMock } from '@/entities/teamMember'
-import { AppHeader } from '@/widgets/Header/AppHeader'
-import { Footer } from '@/widgets/Footer'
 import githubLogo from '@/shared/assets/images/aboutPage/about_page_github_logo.png'
 
 export default function AboutPage() {
   return (
     <>
-      <AppHeader />
       <main className={styles.aboutPage}>
         <div className={styles.aboutPageContainer}>
           <h1 className={styles.aboutPageTitle}>Команда разработчиков SkillSwap</h1>
@@ -46,7 +43,6 @@ export default function AboutPage() {
           </div>
         </div>
       </main>
-      <Footer/>
     </>
   );
 }

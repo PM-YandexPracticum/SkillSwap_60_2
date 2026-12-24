@@ -1,4 +1,5 @@
 .aboutPage {
+  flex: 1 0 auto;
   background-color: var(--color-page-bg);
   padding-top: 30px;
   padding-bottom: 60px;
