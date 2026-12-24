@@ -18,6 +18,7 @@ export interface FiltersPanelProps {
   subcategories: readonly SubCategory[]
   selectedSkillIds: readonly string[]
   onToggleSkill: (id: string) => void
+  onToggleSkillGroup?: (ids: readonly string[]) => void
 
   gender?: GenderRadioValue
   onGenderChange: (value: GenderRadioValue) => void
@@ -57,6 +58,7 @@ export function FiltersPanel({
   subcategories,
   selectedSkillIds,
   onToggleSkill,
+  onToggleSkillGroup,
   gender = 'all',
   onGenderChange,
   genderName,
@@ -110,6 +112,7 @@ export function FiltersPanel({
           subcategories={subcategories}
           selectedIds={selectedSkillIds}
           onToggle={onToggleSkill}
+          onToggleGroup={onToggleSkillGroup}
         />
 
         <GenderRadio

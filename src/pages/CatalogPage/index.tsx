@@ -9,12 +9,13 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel'
 import { Button } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section/Section'
 import { UserCardFull } from '@/components/UserCardFull/UserCardFull'
-import type { SkillTagItem, UserCardFullProps } from '@/components/UserCardFull/types'
+import type { SkillTagItem } from '@/entities/categories/model/types'
+import type { UserCardFullProps } from '@/components/UserCardFull/types'
 import type { GenderRadioValue } from '@/components/ui/GenderRadio'
 import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio'
 import { categories } from '@/entities/categories/model/categories'
@@ -23,7 +24,6 @@ import { cities } from '@/entities/city/model/cities'
 import { toUserCardProps } from '@/entities/user/lib/userCardProps'
 import type { User } from '@/entities/user'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { useFavorite } from '@/features/favorites/model/useFavorite'
 import {
   loadUsers,
   selectUsers,
@@ -38,6 +38,11 @@ import {
 } from '@/store/slices/skillsSlice'
 import { ROUTES } from '@/shared/lib/constants'
 import type { Skill } from '@/shared/types'
+import { RegistrationSuccessModal } from '@/components/RegistrationSuccessModal'
+import {
+  clearRegistrationSuccess,
+  selectIsRegistrationSuccess,
+} from '@/store/slices/authSlice/authSlice'
 import styles from './CatalogPage.module.css'
 
 const SUBCATEGORY_MAP = new Map(subcategories.map((item) => [item.id, item]))
@@ -136,25 +141,9 @@ interface CatalogCardProps extends UserCardFullProps {
 }
 
 function CatalogCard({ onDetailsClick, ...card }: CatalogCardProps) {
-  const navigate = useNavigate()
-  const location = useLocation()
-
-  const { likeCount, isLiked, canToggle, setLiked } = useFavorite(card.id)
-
-  const handleLikeChange = (nextIsLiked: boolean) => {
-    if (!canToggle) {
-      navigate(ROUTES.LOGIN, { state: { from: location } })
-      return
-    }
-    setLiked(nextIsLiked)
-  }
-
   return (
     <UserCardFull
       {...card}
-      likeCount={likeCount}
-      isLiked={isLiked}
-      onLikeChange={handleLikeChange}
       onDetailsClick={onDetailsClick}
     />
   )
@@ -320,6 +309,11 @@ export default function CatalogPage() {
   const skillsLoading = useAppSelector(selectSkillsLoading)
   const skillsError = useAppSelector(selectSkillsError)
   const favoritesByUser = useAppSelector((state) => state.favorites.byUser)
+  const isRegistrationSuccess = useAppSelector(selectIsRegistrationSuccess)
+
+  const handleCloseRegistrationSuccess = () => {
+    dispatch(clearRegistrationSuccess())
+  }
 
   const [skillType, setSkillType] = useState<SkillTypeRadioValue>('all')
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([])
@@ -433,8 +427,8 @@ export default function CatalogPage() {
   const loadError = usersError ?? skillsError
   const showErrorState = loadError !== null && allCards.length === 0
 
-  const handleUserDetailsClick = (userId: string) => {
-    navigate(ROUTES.SKILL.replace(':id', () => userId))
+  const handleSkillDetailsClick = (skillId: string) => {
+    navigate(ROUTES.SKILL.replace(':id', () => skillId))
   }
 
   const renderCards = (items: readonly UserCardFullProps[]) => (
@@ -443,7 +437,7 @@ export default function CatalogPage() {
         <CatalogCard
           key={user.id}
           {...user}
-          onDetailsClick={handleUserDetailsClick}
+          onDetailsClick={handleSkillDetailsClick}
         />
       ))}
     </div>
@@ -531,7 +525,7 @@ export default function CatalogPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <>
       <main className={styles.main}>
         <FiltersPanel
           onReset={handleResetFilters}
@@ -550,6 +544,9 @@ export default function CatalogPage() {
 
         <div className={styles.sections}>{content}</div>
       </main>
-    </div>
+      {isRegistrationSuccess && (
+          <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
+        )}
+      </>
   )
 }

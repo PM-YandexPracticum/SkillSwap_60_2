@@ -8,6 +8,8 @@ export interface UserCardProps {
   location?: string
 }
 
+
+
 export const toUserCardProps = (user: User): UserCardProps => ({
   id: user.id,
   name: user.name,

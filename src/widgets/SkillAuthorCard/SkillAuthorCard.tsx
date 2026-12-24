@@ -18,14 +18,16 @@ export const SkillAuthorCard = ({
 
   return (
     <div className={[styles.card, className].filter(Boolean).join(' ')}>
-      <UserCardUI
-        id={id}
-        name={name}
-        avatarUrl={avatarUrl}
-        location={location}
-        variant="profile"
-        className={styles.user}
-      />
+      <div className={styles.header}>
+        <UserCardUI
+          id={id}
+          name={name}
+          avatarUrl={avatarUrl}
+          location={location}
+          variant="profile"
+          className={styles.user}
+        />
+      </div>
 
       {about && <p className={styles.about}>{about}</p>}
 

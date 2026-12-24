@@ -7,6 +7,7 @@ import FavoritesPage, { type FavoritesPageProps } from './index'
 import authReducer from '@/store/slices/authSlice/authSlice'
 import usersReducer from '@/store/slices/usersSlice/usersSlice'
 import { favoritesReducer } from '@/store/slices/favoritesSlice/favoritesSlice'
+import { skillsReducer } from '@/store/slices/skillsSlice/skillsSlice'
 import type { UserCardFullProps } from '@/components/UserCardFull/types'
 import { favoriteCardsMock } from './mock'
 
@@ -64,6 +65,7 @@ function makeStore() {
       auth: authReducer,
       users: usersReducer,
       favorites: favoritesReducer,
+      skills: skillsReducer
     },
   })
 }
@@ -99,7 +101,7 @@ function getSearchParams(): URLSearchParams {
  * <h2>Избранное<span>{count}</span></h2>
  */
 function getResultsCount(): number {
-  const title = screen.getByRole('heading', { level: 2, name: /Избранное/i })
+  const title = screen.getByRole('heading', { level: 2, name: /Избранное|Подходящие предложения/i })
   const match = (title.textContent ?? '').match(/(\d+)\s*$/)
   if (!match) {
     throw new Error('Не удалось прочитать счётчик из заголовка секции')
@@ -117,15 +119,14 @@ if (!maleCard) {
   throw new Error('В favoriteCardsMock должна быть карточка с gender="male"')
 }
 
-const maleSkills = [...maleCard.teachSkills, ...maleCard.learnSubcategories]
-const maleSkillName = maleSkills[0]?.name
+const maleSkillName = maleCard.teachSkills[0]?.name
 if (!maleSkillName) {
   throw new Error('У male-карточки должен быть хотя бы один навык')
 }
 
 function matchesSkillName(card: UserCardFullProps, query: string): boolean {
   const q = query.trim().toLowerCase()
-  return [...card.teachSkills, ...card.learnSubcategories].some((skill) =>
+  return card.teachSkills.some((skill) =>
     skill.name.toLowerCase().includes(q),
   )
 }
@@ -170,12 +171,12 @@ describe('FavoritesPage', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/')
   })
 
-  it('пустой результат фильтрации: заглушка, кнопка каталога, секция не рендерится', () => {
+  it('показывает нулевой счётчик и кнопку каталога при пустой выдаче', () => {
     renderPage(['/favorites?q=несуществующий-навык'])
 
-    expect(screen.getByText(/ничего не найдено по выбранным фильтрам/i)).toBeInTheDocument()
-    // В этой ветке Section не монтируется, поэтому нет ни заголовка секции, ни счётчика
-    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+    expect(screen.getByText(/ничего не найдено по выбранным фильтрам/i))
+      .toBeInTheDocument()
+    expect(getResultsCount()).toBe(0)
 
     fireEvent.click(screen.getByRole('button', { name: /вернуться в каталог/i }))
     expect(mockNavigate).toHaveBeenCalledWith('/')

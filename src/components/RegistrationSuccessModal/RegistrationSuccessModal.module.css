@@ -1,0 +1,28 @@
+.modal {
+  max-width: 556px;
+  padding: 62px 60px;
+  color: #253017;
+  text-align: center;
+}
+
+.icon {
+  display: block;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 52px;
+}
+
+.title {
+  margin: 0;
+  font: 500 24px / 28px Jost, var(--font-sans);
+}
+
+.subtitle {
+  margin: 12px 0 32px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.button {
+  width: 100%;
+}

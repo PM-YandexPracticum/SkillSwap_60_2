@@ -6,7 +6,7 @@ import shareIcon from '@/shared/assets/icons/share.svg'
 import menuIcon from '@/shared/assets/icons/menu.svg'
 import styles from './SkillDetails.module.css'
 
-interface SkillDetailsProps {
+export interface SkillDetailsProps {
   title: string
   category: string
   subcategory: string

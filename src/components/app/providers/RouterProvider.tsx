@@ -57,9 +57,9 @@ export function AppRouter() {
       <Suspense fallback={<div>Загрузка...</div>}>
         <Routes>
           <Route path={ROUTES.HOME} element={withLayout(<CatalogPage />)} />
-          <Route path={ROUTES.SKILL} element={<CreateSkillPage />} />
-          <Route path={ROUTES.ALL_SKILLS} element={<AllSkillsPage />} />
-          <Route path={ROUTES.ABOUT} element={<AboutPage />} />
+          <Route path={ROUTES.SKILL} element={withLayout(<CreateSkillPage />)} />
+          <Route path={ROUTES.ALL_SKILLS} element={withLayout(<AllSkillsPage />)} />
+          <Route path={ROUTES.ABOUT} element={withLayout(<AboutPage />)} />
 
           <Route element={<AuthRoutes />}>
             <Route path={ROUTES.LOGIN} element={<LoginPage />} />
@@ -71,8 +71,8 @@ export function AppRouter() {
             <Route path={ROUTES.FAVORITES} element={withLayout(<FavoritesPage />)} />
           </Route>
 
-          <Route path={ROUTES.SERVER_ERROR} element={<ErrorServerPage />} />
-          <Route path="*" element={<NotFoundPage />} />
+          <Route path={ROUTES.SERVER_ERROR} element={withLayout(<ErrorServerPage />)} />
+          <Route path="*" element={withLayout(<NotFoundPage />)} />
         </Routes>
       </Suspense>
     </BrowserRouter>

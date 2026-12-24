@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '@/components/ui/Button'
@@ -16,7 +16,12 @@ import type { SkillTypeRadioValue } from '@/components/ui/SkillTypeRadio'
 import type { RootState } from '@/store'
 import { selectLikesCount } from '@/store/slices/favoritesSlice/selectors'
 import { selectUserById } from '@/store/slices/usersSlice/usersSlice'
-import { favoriteCardsMock } from './mock'
+import { useAppSelector } from '@/store/hooks'
+import { selectCurrentUser } from '@/store/slices/authSlice/authSlice'
+import { selectFavoriteUsers } from '@/store/slices/favoritesSlice/selectors'
+import { selectSkills } from '@/store/slices/skillsSlice'
+import { toUserCardProps } from '@/entities/user/lib/userCardProps'
+import type { SkillTagItem } from '@/entities/categories/model/types'
 import styles from './FavoritesPage.module.css'
 
 export interface FavoritesPageProps {
@@ -46,21 +51,55 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const source: readonly UserCardFullProps[] = favoritesProp ?? favoriteCardsMock
+  const currentUserId = useAppSelector((state) => selectCurrentUser(state)?.id)
+  const favoriteUsers = useAppSelector((state) =>
+    currentUserId ? selectFavoriteUsers(state, currentUserId) : [],
+  )
+  const skills = useAppSelector(selectSkills)
 
-  const queryParam = searchParams.get('q') ?? ''
-  const [searchQuery, setSearchQuery] = useState(queryParam)
+  const reduxFavorites = useMemo<readonly UserCardFullProps[]>(() => {
+    const skillsByAuthor = new Map<string, SkillTagItem[]>()
+
+    for (const skill of skills) {
+      const subcategory = subcategories.find((item) => item.id === skill.subcategoryId)
+      if (!subcategory) continue
+
+      const items = skillsByAuthor.get(skill.authorId) ?? []
+      items.push({
+        id: skill.id,
+        name: skill.title,
+        categoryId: subcategory.categoryId,
+      })
+      skillsByAuthor.set(skill.authorId, items)
+    }
+
+    return favoriteUsers.map((user) => {
+      const learnSubcategories = (user.learningSubcategoryIds ?? [])
+        .map((id) => subcategories.find((item) => item.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          categoryId: item.categoryId,
+        }))
+
+      return {
+        ...toUserCardProps(user),
+        gender: user.gender,
+        teachSkills: skillsByAuthor.get(user.id) ?? [],
+        learnSubcategories,
+      }
+    })
+  }, [favoriteUsers, skills])
+
+  const source = favoritesProp ?? reduxFavorites
 
   const skillType = (searchParams.get('skillType') as SkillTypeRadioValue) || 'all'
   const gender = (searchParams.get('gender') as GenderRadioValue) || 'all'
   const selectedSkillIds = searchParams.getAll('skill')
   const selectedCityIds = searchParams.getAll('city')
   const sort = (searchParams.get('sort') as SortValue) || 'new'
-
-  // Синхронизация локального поиска с URL (если поиск ведётся из шапки)
-  useEffect(() => {
-    setSearchQuery(queryParam)
-  }, [queryParam])
+  const searchQuery = searchParams.get('q') ?? ''
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams)
@@ -72,14 +111,20 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
     setSearchParams(next, { replace: true })
   }
 
-  const handleToggleSkill = (id: string) => {
+  const handleToggleSkills = (ids: readonly string[]) => {
     const next = new URLSearchParams(searchParams)
-    const current = next.getAll('skill')
+    const selected = new Set(next.getAll('skill'))
+
+    ids.forEach((id) => {
+      if (selected.has(id)) {
+        selected.delete(id)
+      } else {
+        selected.add(id)
+      }
+    })
+
     next.delete('skill')
-    const updated = current.includes(id)
-      ? current.filter((item) => item !== id)
-      : [...current, id]
-    updated.forEach((item) => next.append('skill', item))
+    selected.forEach((id) => next.append('skill', id))
     setSearchParams(next, { replace: true })
   }
 
@@ -96,7 +141,6 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
 
   const handleResetFilters = () => {
     setSearchParams({}, { replace: true })
-    setSearchQuery('')
   }
 
   const handleDeleteActiveFilter = (id: ActiveFilter['id']) => {
@@ -145,6 +189,9 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
 
   const filteredFavorites = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
+    const subcategoryBySkillId = new Map(
+      skills.map(({ id, subcategoryId }) => [id, subcategoryId]),
+    )
 
     return source.filter((card) => {
       const matchesSkillType =
@@ -152,35 +199,34 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
         (skillType === 'teach' && card.teachSkills.length > 0) ||
         (skillType === 'learn' && card.learnSubcategories.length > 0)
 
-      // Какой список навыков участвует в проверке:
-      // teach → только «Может научить», learn → только «Хочет научиться»,
-      // all → оба списка.
-      const skillsForType =
-        skillType === 'teach'
-          ? card.teachSkills
-          : skillType === 'learn'
-            ? card.learnSubcategories
-            : [...card.teachSkills, ...card.learnSubcategories]
+      const matchesTeach =
+        skillType !== 'learn' &&
+        card.teachSkills.some(({ id }) =>
+          selectedSkillIds.includes(subcategoryBySkillId.get(id) ?? id),
+        )
+
+      const matchesLearn =
+        skillType !== 'teach' &&
+        card.learnSubcategories.some(({ id }) => selectedSkillIds.includes(id))
 
       const matchesSkills =
-        selectedSkillIds.length === 0 ||
-        selectedSkillIds.every((id) => skillsForType.some((s) => s.id === id))
+        selectedSkillIds.length === 0 || matchesTeach || matchesLearn
 
       const matchesCity =
         selectedCityIds.length === 0 ||
         selectedCityIds.some((cityId) => {
-          const city = cities.find((c) => c.id === cityId)
+          const city = cities.find((item) => item.id === cityId)
           return city ? card.location?.includes(city.name) : false
         })
 
       const matchesGender = gender === 'all' || card.gender === gender
-
       const matchesSearch =
-        !q || skillsForType.some((s) => s.name.toLowerCase().includes(q))
+        !q || card.teachSkills.some(({ name }) => name.toLowerCase().includes(q))
 
-      return matchesSkillType && matchesSkills && matchesCity && matchesGender && matchesSearch
+      return matchesSkillType && matchesSkills && matchesCity &&
+        matchesGender && matchesSearch
     })
-  }, [source, skillType, selectedSkillIds, gender, selectedCityIds, searchQuery])
+  }, [source, skills, skillType, selectedSkillIds, gender, selectedCityIds, searchQuery])
 
   const likedMap = useSelector((state: RootState) => {
     const map: Record<string, number> = {}
@@ -217,6 +263,8 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
     return arr
   }, [filteredFavorites, sort, likedMap, createdAtMap])
 
+  const hasCriteria = Boolean(searchQuery.trim()) || activeFilters.length > 0
+
   return (
     <>
       <main className={styles.favoritesPage}>
@@ -229,7 +277,8 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
                 categories={categories}
                 subcategories={subcategories}
                 selectedSkillIds={selectedSkillIds}
-                onToggleSkill={handleToggleSkill}
+                onToggleSkill={(id) => handleToggleSkills([id])}
+                onToggleSkillGroup={handleToggleSkills}
                 gender={gender}
                 onGenderChange={(value) => updateParam('gender', value)}
                 cities={cities}
@@ -262,19 +311,21 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
                   </Button>
                 </div>
               ) : sortedFavorites.length === 0 ? (
-                <div className={styles.emptyState}>
-                  <p className={styles.emptyText}>Ничего не найдено по выбранным фильтрам</p>
-                  <Button
-                    type="button"
-                    className={styles.catalogButton}
-                    onClick={() => navigate(ROUTES.HOME)}
-                  >
-                    Вернуться в каталог
-                  </Button>
-                </div>
+                <Section title="Подходящие предложения:" count={0}>
+                  <div className={styles.emptyState}>
+                    <p className={styles.emptyText}>Ничего не найдено по выбранным фильтрам</p>
+                    <Button
+                      type="button"
+                      className={styles.catalogButton}
+                      onClick={() => navigate(ROUTES.HOME)}
+                    >
+                      Вернуться в каталог
+                    </Button>
+                  </div>
+                </Section>
               ) : (
                 <Section
-                  title="Избранное"
+                  title={hasCriteria ? 'Подходящие предложения:' : 'Избранное'}
                   count={sortedFavorites.length}
                   sort={{
                     label: 'Сортировка',

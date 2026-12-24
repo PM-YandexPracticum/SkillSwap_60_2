@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
@@ -36,38 +36,36 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
 
   const isFavoritesPage = location.pathname === ROUTES.FAVORITES
 
-  const [searchQuery, setSearchQuery] = useState(
-    isFavoritesPage ? searchParams.get('q') ?? '' : '',
-  )
+  const queryFromUrl = isFavoritesPage ? searchParams.get('q') ?? '' : ''
+  const [searchQuery, setSearchQuery] = useState(queryFromUrl)
 
-  // Синхронизация поля с URL при переходах/изменении параметров на странице избранного
   useEffect(() => {
-    if (isFavoritesPage) {
-      setSearchQuery(searchParams.get('q') ?? '')
-    } else {
-      setSearchQuery('')
-    }
-  }, [isFavoritesPage, searchParams])
+    setSearchQuery(queryFromUrl)
+  }, [isFavoritesPage, queryFromUrl])
 
-  // Дебаунс: на странице избранного пишем q в URL, иначе вызываем onSearch
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (isFavoritesPage) {
-        const next = new URLSearchParams(searchParams)
-        if (searchQuery.trim()) {
-          next.set('q', searchQuery.trim())
-        } else {
-          next.delete('q')
-        }
-        setSearchParams(next, { replace: true })
-      } else if (onSearch) {
-        onSearch(searchQuery.trim())
+  const applyFavoritesSearch = useCallback((value: string) => {
+    const query = value.trim()
+    if (query === queryFromUrl) return
+
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+
+      if (query) {
+        next.set('q', query)
+      } else {
+        next.delete('q')
       }
-    }, 300)
 
+      return next
+    }, { replace: true })
+  }, [queryFromUrl, setSearchParams])
+
+  useEffect(() => {
+    if (!isFavoritesPage || searchQuery.trim() === queryFromUrl) return
+
+    const timer = setTimeout(() => applyFavoritesSearch(searchQuery), 300)
     return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, isFavoritesPage])
+  }, [isFavoritesPage, searchQuery, queryFromUrl, applyFavoritesSearch])
 
   const openAuth = (path: string) => navigate(path, { state: { from: location } })
 
@@ -111,19 +109,7 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
           <SearchInput
             value={searchQuery}
             onChange={setSearchQuery}
-            onSearch={(query) => {
-              if (isFavoritesPage) {
-                const next = new URLSearchParams(searchParams)
-                if (query.trim()) {
-                  next.set('q', query.trim())
-                } else {
-                  next.delete('q')
-                }
-                setSearchParams(next, { replace: true })
-              } else {
-                onSearch?.(query)
-              }
-            }}
+            onSearch={isFavoritesPage ? applyFavoritesSearch : onSearch}
           />
         </div>
 

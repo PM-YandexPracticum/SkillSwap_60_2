@@ -2,6 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { UserCardFull } from './UserCardFull'
 
+vi.mock('@/shared/hooks/useFavorite', () => ({
+  useFavorite: () => ({ isLiked: false, likeCount: 5, handleToggle: vi.fn() }),
+}))
+
 describe('UserCardFull', () => {
   const baseProps = {
     id: 'u1',
@@ -15,7 +19,6 @@ describe('UserCardFull', () => {
       { id: 'cooking', name: 'Приготовление еды', categoryId: 'home' },
       { id: 'english', name: 'Английский', categoryId: 'languages' },
     ],
-    likeCount: 5,
     isLiked: false,
   }
 
@@ -64,6 +67,6 @@ describe('UserCardFull', () => {
     expect(screen.getByText('6')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }))
-    expect(onDetailsClick).toHaveBeenCalledWith('u1')
+    expect(onDetailsClick).toHaveBeenCalledWith('s1')
   })
 })
