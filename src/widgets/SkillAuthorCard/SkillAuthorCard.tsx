@@ -1,8 +1,6 @@
 import styles from './SkillAuthorCard.module.css'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
 import { SkillAuthorCardProps } from './lib/types'
-import { FavoriteLike } from '@/components/ui/favorite-like'
-import { useFavorite } from '@/shared/hooks/useFavorite'
 
 export const SkillAuthorCard = ({
   id,
@@ -15,7 +13,6 @@ export const SkillAuthorCard = ({
   maxLearnTags = 2,
   className,
 }: SkillAuthorCardProps) => {
-  const { isLiked, likeCount, handleToggle } = useFavorite(id)
   const visibleLearnTags = learnSubcategories.slice(0, maxLearnTags)
   const hiddenLearnCount = learnSubcategories.length - visibleLearnTags.length
 
@@ -29,11 +26,6 @@ export const SkillAuthorCard = ({
           location={location}
           variant="profile"
           className={styles.user}
-        />
-        <FavoriteLike
-          count={likeCount}
-          isActive={isLiked}
-          onClick={handleToggle}
         />
       </div>
 

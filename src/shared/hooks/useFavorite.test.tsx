@@ -27,9 +27,14 @@ function Harness() {
   )
 }
 
-function LocationText() {
+function CurrentPath() {
   const location = useLocation()
-  return <span>{location.pathname}</span>
+  return <span data-testid="current-path">{location.pathname}</span>
+}
+
+function RedirectState() {
+  const location = useLocation()
+  return <span data-testid="redirect-state">{JSON.stringify(location.state)}</span>
 }
 
 describe('useFavorite', () => {
@@ -40,11 +45,11 @@ describe('useFavorite', () => {
           <Routes>
             <Route path="/skill/:id" element={<Harness />} />
             <Route
-              path="/login"
+              path="/register"
               element={
                 <>
-                  <LocationText />
-                  <LoginLocation />
+                  <CurrentPath />
+                  <RedirectState />
                 </>
               }
             />
@@ -55,8 +60,8 @@ describe('useFavorite', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'not liked' }))
 
-    expect(screen.getByText('/login')).toBeInTheDocument()
-    expect(screen.getByText(/\/skill\/u1/)).toBeInTheDocument()
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/register')
+    expect(screen.getByTestId('redirect-state')).toHaveTextContent('/skill/u1')
   })
 
   it('toggles favorites for authenticated users', () => {
@@ -76,8 +81,3 @@ describe('useFavorite', () => {
     expect(store.getState().favorites.byUser.u1).toContain('u2')
   })
 })
-
-function LoginLocation() {
-  const location = useLocation()
-  return <span>{JSON.stringify(location.state)}</span>
-}

@@ -1,22 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'
-import { SkillsSlider } from '../../widgets/SkillsSlider/SkillsSlider';
-import { SkillDetails } from '../../components/SkillDetails/SkillDetails';
-import { SkillAuthorCard } from '../../widgets/SkillAuthorCard/SkillAuthorCard';
-import { Button } from '../../components/ui/Button/index';
+import { SkillsSlider } from '@/widgets/SkillsSlider'
+import { SkillDetails } from '@/components/SkillDetails/SkillDetails.tsx'
+import { SkillAuthorCard } from '@/widgets/SkillAuthorCard'
+import { Button } from '@/components/ui/Button'
+import { useFavorite } from '@/features/favorites/model/useFavorite'
 //import clock from "../../shared/assets/icons/clock.svg";
 import styles from './createSkillPage.module.css';
 
-import { fetchUsers } from '../../api/users.ts';
-import { fetchSkills } from '../../api/skills.ts';
-import { formatLocation } from "../../entities/user/lib/userUtils.ts";
+import { fetchUsers } from '@/api/users.ts'
+import { fetchSkills } from '@/api/skills.ts'
+import { formatLocation } from '@/entities/user/lib/userUtils.ts'
 import { toUserCardProps } from '@/entities/user/lib/userCardProps.ts'
-import type { UserCardFullProps } from '../../components/UserCardFull/types'
+import type { UserCardFullProps } from '@/components/UserCardFull'
 
-import { subcategories } from '../../entities/categories/model/subcategories'
-import { categories } from '../../entities/categories/model/categories'
-import type { SubCategory } from '../../entities/categories/model/types'
-import { ROUTES } from '../../shared/lib/constants'
+import { subcategories } from '@/entities/categories/model/subcategories'
+import { categories } from '@/entities/categories/model/categories'
+import type { SubCategory } from '@/entities/categories/model/types'
+import { ROUTES } from '@/shared/lib/constants'
 import { RegistrationSuccessModal } from '@/components/RegistrationSuccessModal'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
@@ -67,7 +68,6 @@ function SkillPageContent() {
   const [users, setUsers] = useState<UserCardFullProps[]>([])
   const [author, setAuthor] = useState<AuthorCardModel | null>(null)
   const [skillDetails, setSkillDetails] = useState<skillCardDetails | null>(null)
-  const [isLiked, setIsLiked] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -174,12 +174,14 @@ function SkillPageContent() {
       }
     }
 
-    loadData()
+    void loadData()
 
     return () => {
       cancelled = true
     }
   }, [skillId])
+
+  const { isLiked, likeCount, handleToggle } = useFavorite(author?.id ?? '')
 
   // состояние загрузки
   if (isLoading) {
@@ -226,9 +228,10 @@ function SkillPageContent() {
             subcategory={skillDetails.subcategory}
             description={skillDetails.description}
             images={skillDetails.images}
+            likesCount={likeCount}
             isLiked={isLiked}
+            onLike={handleToggle}
             as="h1"
-            onLike={() => setIsLiked((v) => !v)}
             onShare={() => {}}
             onMenu={() => {}}
             actionButton={
