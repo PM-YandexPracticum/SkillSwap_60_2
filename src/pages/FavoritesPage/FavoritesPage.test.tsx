@@ -288,17 +288,17 @@ describe('FavoritesPage', () => {
   it('сортировка по умолчанию — «Сначала новые»', () => {
     renderPage()
 
-    expect(screen.getByRole('combobox', { name: /сортировка/i })).toHaveValue('new')
+    expect(screen.getByRole('combobox')).toHaveValue('new')
   })
 
   it('смена сортировки сохраняется в URL', async () => {
     renderPage()
 
-    const select = screen.getByRole('combobox', { name: /сортировка/i })
+    const select = screen.getByRole('combobox')
     fireEvent.change(select, { target: { value: 'popular' } })
 
     await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: /сортировка/i })).toHaveValue('popular')
+      expect(screen.getByRole('combobox')).toHaveValue('popular')
     })
 
     expect(getSearchParams().get('sort')).toBe('popular')
@@ -307,6 +307,6 @@ describe('FavoritesPage', () => {
   it('сортировка восстанавливается из URL', () => {
     renderPage(['/favorites?sort=old'])
 
-    expect(screen.getByRole('combobox', { name: /сортировка/i })).toHaveValue('old')
+    expect(screen.getByRole('combobox')).toHaveValue('old')
   })
 })

@@ -328,7 +328,7 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
                   title={hasCriteria ? 'Подходящие предложения:' : 'Избранное'}
                   count={sortedFavorites.length}
                   sort={{
-                    label: 'Сортировка',
+                    label: '',
                     value: sort,
                     options: SORT_OPTIONS,
                     onChange: (value) => updateParam('sort', value),

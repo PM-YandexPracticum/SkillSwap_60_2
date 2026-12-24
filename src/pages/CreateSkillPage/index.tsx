@@ -15,7 +15,7 @@ import { toUserCardProps } from '@/entities/user/lib/userCardProps.ts'
 import type { UserCardFullProps } from '@/components/UserCardFull'
 
 import { subcategories } from '@/entities/categories/model/subcategories'
-import { categories } from '@/entities/categories/model/categories'
+import { getCategoryBySubcategoryId } from '@/entities/categories/lib/categoryUtils'
 import type { SubCategory } from '@/entities/categories/model/types'
 import { ROUTES } from '@/shared/lib/constants'
 import { RegistrationSuccessModal } from '@/components/RegistrationSuccessModal'
@@ -46,12 +46,13 @@ type skillCardDetails = {
 }
 
 export default function CreateSkillPage() {
+  const { id: skillId } = useParams<{ id: string }>()
   const dispatch = useAppDispatch()
   const isRegistrationSuccess = useAppSelector(selectIsRegistrationSuccess)
 
   return (
     <>
-      <SkillPageContent />
+      <SkillPageContent key={skillId} skillId={skillId} />
       {isRegistrationSuccess && (
         <RegistrationSuccessModal
           onClose={() => dispatch(clearRegistrationSuccess())}
@@ -61,8 +62,7 @@ export default function CreateSkillPage() {
   )
 }
 
-function SkillPageContent() {
-  const { id: skillId } = useParams<{ id: string }>()
+function SkillPageContent({ skillId }: { skillId?: string }) {
   const navigate = useNavigate()
 
   const [users, setUsers] = useState<UserCardFullProps[]>([])
@@ -140,7 +140,7 @@ function SkillPageContent() {
 
         // данные для SkillDetails
         const skillSubcategory = subcategories.find((sub) => sub.id === currentSkill.subcategoryId)
-        const skillCategory = categories.find((cat) => cat.id === skillSubcategory?.categoryId)
+        const skillCategory = getCategoryBySubcategoryId(currentSkill.subcategoryId)
 
         setSkillDetails({
           id: currentSkill.id,
@@ -151,23 +151,44 @@ function SkillPageContent() {
           description: currentSkill.description,
         })
 
-        // данные для SkillsSlider (исключая автора)
-        const cardsData: UserCardFullProps[] = userData
-          .filter((user) => user.id !== authorUser.id)
-          .map((user) => {
-            const base = toUserCardProps(user)
-            const skills = mapUserSkills(user)
+        const matchingSkillIds = new Set(
+          skillCategory
+            ? skillsData
+                .filter(
+                  (skill) => getCategoryBySubcategoryId(skill.subcategoryId)?.id === skillCategory.id,
+                )
+                .map((skill) => skill.id)
+            : [],
+        )
 
-            return {
-              ...base,
-              teachSkills: skills.teachSkills,
-              learnSubcategories: skills.learnSubcategories,
-            }
+        const uniqueUsers = new Map(userData.map((user) => [user.id, user]))
+        const cardsData: UserCardFullProps[] = [...uniqueUsers.values()]
+          .filter((user) => user.id !== authorUser.id)
+          .flatMap((user) => {
+            const skills = mapUserSkills(user)
+            const matchingSkills = skills.teachSkills.filter((skill) =>
+              matchingSkillIds.has(skill.id),
+            )
+
+            if (matchingSkills.length === 0) return []
+
+            return [
+              {
+                ...toUserCardProps(user),
+                ...skills,
+                // UserCardFull открывает первый навык — ставим подходящие навыки в начало.
+                teachSkills: [
+                  ...matchingSkills,
+                  ...skills.teachSkills.filter((skill) => !matchingSkillIds.has(skill.id)),
+                ],
+              },
+            ]
           })
 
         setUsers(cardsData)
         setIsLoading(false)
       } catch (error) {
+        if (cancelled) return
         console.error('Ошибка загрузки данных:', error)
         setError('Не удалось загрузить данные')
         setIsLoading(false)
@@ -247,7 +268,10 @@ function SkillPageContent() {
           />
         </div>
 
-        <SkillsSlider cards={users} />
+        <SkillsSlider
+          cards={users}
+          onDetailsClick={(id) => navigate(ROUTES.SKILL.replace(':id', () => id))}
+        />
       </div>
     </main>
   )
