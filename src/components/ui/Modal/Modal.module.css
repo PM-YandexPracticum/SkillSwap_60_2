@@ -85,7 +85,7 @@
   }
 
   .subtitle {
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-base);
   }
 
   .closeButton {
