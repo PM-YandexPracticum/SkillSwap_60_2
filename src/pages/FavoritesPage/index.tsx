@@ -303,8 +303,7 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
                 <div className={styles.emptyState}>
                   <p className={styles.emptyText}>В избранном пока ничего нет</p>
                   <Button
-                    type="button"
-                    className={styles.catalogButton}
+                    size="form" 
                     onClick={() => navigate(ROUTES.HOME)}
                   >
                     Вернуться в каталог
@@ -315,8 +314,7 @@ export default function FavoritesPage({ favorites: favoritesProp }: FavoritesPag
                   <div className={styles.emptyState}>
                     <p className={styles.emptyText}>Ничего не найдено по выбранным фильтрам</p>
                     <Button
-                      type="button"
-                      className={styles.catalogButton}
+                      size="form" 
                       onClick={() => navigate(ROUTES.HOME)}
                     >
                       Вернуться в каталог

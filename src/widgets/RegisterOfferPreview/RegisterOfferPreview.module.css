@@ -29,10 +29,21 @@ div.preview {
 }
 
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: auto;
+}
+
+.preview .actions > button {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+.actions > button > img {
+  flex-shrink: 0;
 }
 
 @media (width <= 1024px) {
