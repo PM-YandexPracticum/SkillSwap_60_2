@@ -1,4 +1,6 @@
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { logout, selectCurrentUser } from '@/store/slices/authSlice/authSlice'
 import { Header } from './Header'
 import {
@@ -20,6 +22,19 @@ export function AppHeader() {
   const unreadCount = useAppSelector((state) =>
     user ? selectUnreadCount(state, user.id) : 0,
   )
+  const [, setSearchParams] = useSearchParams()
+
+  const handleSearch = useCallback(
+    (value: string) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set('q', value)
+        else next.delete('q')
+        return next
+      })
+    },
+    [setSearchParams],
+  )
 
   return (
     <Header
@@ -30,6 +45,7 @@ export function AppHeader() {
       onReadNotification={(id) => dispatch(markNotificationAsRead(id))}
       onReadAllNotifications={() => user && dispatch(markAllAsRead(user.id))}
       onClearNotifications={() => user && dispatch(clearReadNotifications(user.id))}
+      onSearch={handleSearch}
     />
   )
 }

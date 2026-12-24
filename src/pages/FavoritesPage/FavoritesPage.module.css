@@ -46,6 +46,10 @@
   gap: 25px;
 }
 
+.cardsGrid > * {
+  min-width: 0;
+}
+
 .mainContent {
   flex: 1;
   min-width: 0;

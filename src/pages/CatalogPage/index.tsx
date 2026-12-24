@@ -9,7 +9,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FiltersPanel } from '@/widgets/FiltersPanel/FiltersPanel'
 import { Button } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section/Section'
@@ -30,21 +30,22 @@ import {
   selectUsers,
   selectUsersError,
   selectUsersStatus,
-} from '@/store/slices/usersSlice/usersSlice'
+} from '@/store/slices/usersSlice/usersSlice';
 import {
   loadSkills,
   selectSkills,
   selectSkillsError,
   selectSkillsLoading,
-} from '@/store/slices/skillsSlice'
-import { ROUTES } from '@/shared/lib/constants'
-import type { Skill } from '@/shared/types'
+} from '@/store/slices/skillsSlice';
+import { ROUTES } from '@/shared/lib/constants';
+import type { Skill } from '@/shared/types';
 import { RegistrationSuccessModal } from '@/components/RegistrationSuccessModal'
 import {
   clearRegistrationSuccess,
   selectIsRegistrationSuccess,
 } from '@/store/slices/authSlice/authSlice'
-import styles from './CatalogPage.module.css'
+import { ActiveFiltersList } from '../../widgets/ActiveFiltersList/ActiveFiltersList.tsx'
+import styles from './CatalogPage.module.css';
 
 const SUBCATEGORY_MAP = new Map(subcategories.map((item) => [item.id, item]))
 
@@ -65,6 +66,7 @@ function buildCardItems(
   users: readonly User[],
   skills: readonly Skill[],
   filters: CatalogFilters,
+  searchQuery: string = '',
 ): UserCardFullProps[] {
   const skillsByAuthor = new Map<string, { tags: SkillTagItem[]; subIds: string[] }>()
 
@@ -74,7 +76,7 @@ function buildCardItems(
 
     entry.tags.push({
       id: skill.id,
-      name: sub?.name ?? skill.title,
+      name: skill.title,
       categoryId: sub?.categoryId ?? 'education',
     })
     entry.subIds.push(skill.subcategoryId)
@@ -87,10 +89,7 @@ function buildCardItems(
         return false
       }
 
-      if (
-        filters.selectedCityIds.length > 0 &&
-        !filters.selectedCityIds.includes(user.cityId)
-      ) {
+      if (filters.selectedCityIds.length > 0 && !filters.selectedCityIds.includes(user.cityId)) {
         return false
       }
 
@@ -98,16 +97,13 @@ function buildCardItems(
       const teachSubIds = skillsByAuthor.get(user.id)?.subIds ?? []
       const learnIds = user.learningSubcategoryIds ?? []
 
+      if (searchQuery.length > 0 && teachTags.length === 0) return false
       if (filters.skillType === 'teach' && teachTags.length === 0) return false
       if (filters.skillType === 'learn' && learnIds.length === 0) return false
 
       if (filters.selectedSkillIds.length > 0) {
-        const matchesTeach = teachSubIds.some((id) =>
-          filters.selectedSkillIds.includes(id),
-        )
-        const matchesLearn = learnIds.some((id) =>
-          filters.selectedSkillIds.includes(id),
-        )
+        const matchesTeach = teachSubIds.some((id) => filters.selectedSkillIds.includes(id))
+        const matchesLearn = learnIds.some((id) => filters.selectedSkillIds.includes(id))
 
         if (filters.skillType === 'teach' && !matchesTeach) return false
         if (filters.skillType === 'learn' && !matchesLearn) return false
@@ -191,6 +187,17 @@ function sortByCreatedAtDesc(
     const dateB = createdAtByUserId.get(b.id) ?? ''
     return dateA === dateB ? a.id.localeCompare(b.id) : dateB.localeCompare(dateA)
   })
+}
+
+function sortByCreatedAtAsc(
+  cards: readonly UserCardFullProps[],
+  createdAtByUserId: ReadonlyMap<string, string>,
+): UserCardFullProps[] {
+  return [...cards].sort((a, b) => {
+    const dateA = createdAtByUserId.get(a.id) ?? '';
+    const dateB = createdAtByUserId.get(b.id) ?? '';
+    return dateA === dateB ? a.id.localeCompare(b.id) : dateA.localeCompare(dateB);
+  });
 }
 
 function createRandom(seed: number): () => number {
@@ -305,9 +312,12 @@ function useInfiniteReveal({
 
 // ─── Страница ────────────────────────────────────────────────
 
+  type SortValue = 'new' | 'old' | 'popular';
+
 export default function CatalogPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const users = useAppSelector(selectUsers)
   const usersStatus = useAppSelector(selectUsersStatus)
@@ -318,9 +328,7 @@ export default function CatalogPage() {
   const favoritesByUser = useAppSelector((state) => state.favorites.byUser)
   const isRegistrationSuccess = useAppSelector(selectIsRegistrationSuccess)
 
-  const handleCloseRegistrationSuccess = () => {
-    dispatch(clearRegistrationSuccess())
-  }
+  const handleCloseRegistrationSuccess = () => dispatch(clearRegistrationSuccess())
 
   const [skillType, setSkillType] = useState<SkillTypeRadioValue>('all')
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([])
@@ -328,8 +336,51 @@ export default function CatalogPage() {
   const [selectedCityIds, setSelectedCityIds] = useState<string[]>([])
   const [showAllPopular, setShowAllPopular] = useState(false)
   const [showAllNewest, setShowAllNewest] = useState(false)
-  // Seed фиксируется на монтировании: порядок «Рекомендуем» не меняется от лайков и ре-рендеров
   const [shuffleSeed] = useState(() => Math.floor(Math.random() * 2 ** 31))
+  const [sort, setSort] = useState<SortValue>('new')
+
+  // инициализация состояния из URL при первой загрузке
+  useEffect(() => {
+    const type = searchParams.get('type') as SkillTypeRadioValue
+    const genderParam = searchParams.get('gender') as GenderRadioValue
+    const skillsParam = searchParams.get('skills')
+    const citiesParam = searchParams.get('cities')
+    const sortParam = searchParams.get('sort') as SortValue
+
+    if (type && ['all', 'teach', 'learn'].includes(type)) setSkillType(type)
+    if (genderParam && ['all', 'male', 'female'].includes(genderParam)) setGender(genderParam)
+    if (skillsParam) setSelectedSkillIds(skillsParam.split(','))
+    if (citiesParam) setSelectedCityIds(citiesParam.split(','))
+    if (sortParam && ['new', 'old', 'popular'].includes(sortParam)) setSort(sortParam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // чтение поискового запроса из URL (управляется Header)
+  const searchQuery = (searchParams.get('q') ?? '').trim().toLowerCase()
+
+  // фильтрация навыков по поиску ДО построения карточек
+  const filteredSkills = useMemo(() => {
+    if (!searchQuery) return skills
+    return skills.filter((skill) => skill.title.toLowerCase().includes(searchQuery))
+  }, [skills, searchQuery])
+
+  // синхронизация локального состояния фильтров с URL
+  useEffect(() => {
+    const params = new URLSearchParams()
+
+    const currentQ = searchParams.get('q')
+    if (currentQ) params.set('q', currentQ)
+
+    if (skillType !== 'all') params.set('type', skillType)
+    if (gender !== 'all') params.set('gender', gender)
+    if (selectedSkillIds.length > 0) params.set('skills', selectedSkillIds.join(','))
+    if (selectedCityIds.length > 0) params.set('cities', selectedCityIds.join(','))
+    if (sort !== 'new') params.set('sort', sort)
+
+    if (searchParams.toString() !== params.toString()) {
+      setSearchParams(params, { replace: true })
+    }
+  }, [skillType, gender, selectedSkillIds, selectedCityIds, sort, searchParams, setSearchParams])
 
   // Загрузка данных при монтировании
   useEffect(() => {
@@ -354,13 +405,8 @@ export default function CatalogPage() {
     if (!skillsLoading) void dispatch(loadSkills())
   }
 
-  const toggleId = (
-    id: string,
-    setter: Dispatch<SetStateAction<string[]>>,
-  ) => {
-    setter((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    )
+  const toggleId = (id: string, setter: Dispatch<SetStateAction<string[]>>) => {
+    setter((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
   }
 
   const handleResetFilters = () => {
@@ -368,29 +414,35 @@ export default function CatalogPage() {
     setSelectedSkillIds([])
     setGender('all')
     setSelectedCityIds([])
+    setSort('new')
+    setSearchParams({}, { replace: true })
   }
 
   // Карточки
   const allCards = useMemo(
     () =>
-      buildCardItems(users, skills, {
-        skillType,
-        selectedSkillIds,
-        gender,
-        selectedCityIds,
-      }),
-    [users, skills, skillType, selectedSkillIds, gender, selectedCityIds],
+      buildCardItems(
+        users,
+        filteredSkills,
+        { skillType, selectedSkillIds, gender, selectedCityIds },
+        searchQuery,
+      ),
+    [users, filteredSkills, skillType, selectedSkillIds, gender, selectedCityIds, searchQuery],
   )
 
-  const likesByUserId = useMemo(
-    () => countLikesByTargetId(favoritesByUser),
-    [favoritesByUser],
-  )
+  const likesByUserId = useMemo(() => countLikesByTargetId(favoritesByUser), [favoritesByUser])
 
   const createdAtByUserId = useMemo(
     () => new Map(users.map((user) => [user.id, user.createdAt ?? ''])),
     [users],
   )
+
+  // сортировка применяется только к отфильтрованным/поисковым карточкам
+  const sortedCards = useMemo(() => {
+    if (sort === 'old') return sortByCreatedAtAsc(allCards, createdAtByUserId)
+    if (sort === 'popular') return sortByLikesDesc(allCards, likesByUserId)
+    return sortByCreatedAtDesc(allCards, createdAtByUserId)
+  }, [allCards, sort, createdAtByUserId, likesByUserId])
 
   // «Популярное»: по убыванию лайков
   const popularCards = useMemo(() => {
@@ -415,15 +467,15 @@ export default function CatalogPage() {
     gender,
     [...selectedSkillIds].sort().join(','),
     [...selectedCityIds].sort().join(','),
+    searchQuery,
   ].join('|')
 
-  const { visibleCount, isLoadingMore, hasMore, sentinelRef } =
-    useInfiniteReveal({
-      pageSize: RECOMMENDED_PAGE_SIZE,
-      total: recommendedCards.length,
-      resetKey: filtersKey,
-      delayMs: RECOMMENDED_DELAY_MS,
-    })
+  const { visibleCount, isLoadingMore, hasMore, sentinelRef } = useInfiniteReveal({
+    pageSize: RECOMMENDED_PAGE_SIZE,
+    total: recommendedCards.length,
+    resetKey: filtersKey,
+    delayMs: RECOMMENDED_DELAY_MS,
+  })
 
   const visibleRecommendedCards = recommendedCards.slice(0, visibleCount)
 
@@ -434,30 +486,89 @@ export default function CatalogPage() {
   const loadError = usersError ?? skillsError
   const showErrorState = loadError !== null && allCards.length === 0
 
+  // флаг активности поиска или фильтров
+  const isSearchOrFilterActive =
+    searchQuery.length > 0 ||
+    skillType !== 'all' ||
+    selectedSkillIds.length > 0 ||
+    gender !== 'all' ||
+    selectedCityIds.length > 0
+
   const handleSkillDetailsClick = (skillId: string) => {
-    navigate(ROUTES.SKILL.replace(':id', () => skillId))
+    navigate(ROUTES.SKILL.replace(':id', skillId))
   }
 
   const renderCards = (items: readonly UserCardFullProps[]) => (
     <div className={styles.grid}>
       {items.map((user) => (
-        <CatalogCard
-          key={user.id}
-          {...user}
-          onDetailsClick={handleSkillDetailsClick}
-        />
+        <CatalogCard key={user.id} {...user} onDetailsClick={handleSkillDetailsClick} />
       ))}
     </div>
   )
+
+  const activeFilters = useMemo(() => {
+    const list: { id: string; label: string }[] = []
+
+    if (skillType !== 'all') {
+      list.push({
+        id: 'skillType',
+        label: skillType === 'teach' ? 'Могу научить' : 'Хочу научиться',
+      })
+    }
+
+    selectedSkillIds.forEach((id) => {
+      const sub = SUBCATEGORY_MAP.get(id)
+      if (sub) {
+        list.push({ id: `skill:${id}`, label: sub.name })
+      }
+    })
+
+    if (gender !== 'all') {
+      list.push({
+        id: 'gender',
+        label: gender === 'male' ? 'Мужской' : 'Женский',
+      })
+    }
+
+    selectedCityIds.forEach((id) => {
+      const city = cities.find((c) => c.id === id)
+      if (city) {
+        list.push({ id: `city:${id}`, label: city.name })
+      }
+    })
+
+    return list
+  }, [skillType, selectedSkillIds, gender, selectedCityIds])
+
+  const handleDeleteActiveFilter = (id: string) => {
+    if (id === 'skillType') {
+      setSkillType('all')
+      return
+    }
+
+    if (id === 'gender') {
+      setGender('all')
+      return
+    }
+
+    if (id.startsWith('skill:')) {
+      const skillId = id.slice('skill:'.length)
+      setSelectedSkillIds((prev) => prev.filter((item) => item !== skillId))
+      return
+    }
+
+    if (id.startsWith('city:')) {
+      const cityId = id.slice('city:'.length)
+      setSelectedCityIds((prev) => prev.filter((item) => item !== cityId))
+    }
+  }
 
   let content: ReactNode
 
   if (showErrorState) {
     content = (
       <div className={styles.status} role="alert">
-        <p className={styles.statusText}>
-          {loadError ?? 'Не удалось загрузить данные каталога'}
-        </p>
+        <p className={styles.statusText}>{loadError ?? 'Не удалось загрузить данные каталога'}</p>
         <Button onClick={handleRetry}>Повторить</Button>
       </div>
     )
@@ -468,14 +579,40 @@ export default function CatalogPage() {
         <p className={styles.statusText}>Загрузка...</p>
       </div>
     )
-  } else if (allCards.length === 0) {
+  } else if (isSearchOrFilterActive && allCards.length === 0) {
+    const hasActiveFilters =
+      skillType !== 'all' ||
+      selectedSkillIds.length > 0 ||
+      gender !== 'all' ||
+      selectedCityIds.length > 0
+
     content = (
       <div className={styles.status}>
-        <p className={styles.statusText}>Ничего не найдено по выбранным фильтрам</p>
-        <Button variant="outline" onClick={handleResetFilters}>
-          Сбросить фильтры
-        </Button>
+        <p className={styles.statusText}>Ничего не найдено</p>
+        {hasActiveFilters && (
+          <Button variant="outline" onClick={handleResetFilters} style={{ marginTop: '16px' }}>
+            Сбросить фильтры
+          </Button>
+        )}
       </div>
+    )
+  } else if (isSearchOrFilterActive) {
+    content = (
+      <Section
+        title={`Подходящие предложения: ${sortedCards.length}`}
+        sort={{
+          label: '',
+          value: sort,
+          options: [
+            { value: 'new', label: 'Сначала новые' },
+            { value: 'old', label: 'Сначала старые' },
+            { value: 'popular', label: 'Сначала популярные' },
+          ],
+          onChange: (value) => setSort(value as SortValue),
+        }}
+      >
+        {renderCards(sortedCards)}
+      </Section>
     )
   } else {
     content = (
@@ -488,38 +625,29 @@ export default function CatalogPage() {
             </Button>
           </div>
         )}
-
         <Section
           title="Популярное"
           action={{
             label: showAllPopular ? 'Свернуть' : 'Смотреть все',
             onClick: () => setShowAllPopular((prev) => !prev),
+            expanded: showAllPopular,
           }}
         >
           {renderCards(popularCards)}
         </Section>
-
         <Section
           title="Новое"
           action={{
             label: showAllNewest ? 'Свернуть' : 'Смотреть все',
             onClick: () => setShowAllNewest((prev) => !prev),
+            expanded: showAllNewest,
           }}
         >
           {renderCards(newestCards)}
         </Section>
-
         <Section title="Рекомендуем">
           {renderCards(visibleRecommendedCards)}
-
-          {hasMore && (
-            <div
-              ref={sentinelRef}
-              className={styles.sentinel}
-              aria-hidden="true"
-            />
-          )}
-
+          {hasMore && <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />}
           {isLoadingMore && (
             <div className={styles.loaderRow} role="status" aria-live="polite">
               <span className={styles.spinner} aria-hidden="true" />
@@ -549,11 +677,17 @@ export default function CatalogPage() {
           onToggleCity={(id) => toggleId(id, setSelectedCityIds)}
         />
 
-        <div className={styles.sections}>{content}</div>
+        <div className={styles.sections}>
+          {activeFilters.length > 0 && (
+            <ActiveFiltersList filters={activeFilters} onDelete={handleDeleteActiveFilter} />
+          )}
+          {content}
+        </div>
       </main>
+
       {isRegistrationSuccess && (
-          <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
-        )}
-      </>
+        <RegistrationSuccessModal onClose={handleCloseRegistrationSuccess} />
+      )}
+    </>
   )
 }

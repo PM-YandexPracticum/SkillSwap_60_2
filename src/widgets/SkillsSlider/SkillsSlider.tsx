@@ -12,6 +12,7 @@ const EDGE_THRESHOLD = 2
 
 export function SkillsSlider({
   cards,
+  onDetailsClick,
   title = 'Похожие предложения',
   emptyMessage = 'Похожих предложений пока нет',
   scrollStep = DEFAULT_SCROLL_STEP,
@@ -90,7 +91,10 @@ export function SkillsSlider({
             >
               {cards.map((card) => (
                 <div key={card.id} className={styles.slide}>
-                  <UserCardFull {...card} />
+                  <UserCardFull
+                    {...card}
+                    onDetailsClick={onDetailsClick ?? card.onDetailsClick}
+                  />
                 </div>
               ))}
             </div>
