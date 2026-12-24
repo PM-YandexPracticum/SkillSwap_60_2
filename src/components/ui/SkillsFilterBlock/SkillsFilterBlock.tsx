@@ -8,14 +8,15 @@ export interface SkillsFilterBlockProps {
   subcategories: readonly SubCategory[]
   selectedIds: readonly string[]
   onToggle: (id: string) => void
+  onToggleGroup?: (ids: readonly string[]) => void
 }
 
-type CategoryRowProps = Pick<SkillsFilterBlockProps, 'selectedIds' | 'onToggle'> & {
+type CategoryRowProps = Pick<SkillsFilterBlockProps, 'selectedIds' | 'onToggle' | 'onToggleGroup'> & {
   category: Category
   subcategories: readonly SubCategory[]
 }
 
-function CategoryRow({ category, subcategories, selectedIds, onToggle }: CategoryRowProps) {
+function CategoryRow({ category, subcategories, selectedIds, onToggle, onToggleGroup }: CategoryRowProps) {
   const [expanded, setExpanded] = useState(false)
   const listId = useId()
   const ids = subcategories.length ? subcategories.map(({ id }) => id) : [category.id]
@@ -23,9 +24,14 @@ function CategoryRow({ category, subcategories, selectedIds, onToggle }: Categor
   const partial = !checked && ids.some((id) => selectedIds.includes(id))
 
   const toggleCategory = () => {
-    // При групповом выборе переключаем только те ID, состояние которых меняется.
-    ids.filter((id) => selectedIds.includes(id) === checked).forEach((id) => onToggle(id))
+  const changedIds = ids.filter((id) => selectedIds.includes(id) === checked)
+
+  if (onToggleGroup) {
+    onToggleGroup(changedIds)
+  } else {
+    changedIds.forEach(onToggle)
   }
+}
 
   return (
     <div>
@@ -82,6 +88,7 @@ export function SkillsFilterBlock({
   subcategories,
   selectedIds,
   onToggle,
+  onToggleGroup
 }: SkillsFilterBlockProps) {
   const [expanded, setExpanded] = useState(false)
   const listId = useId()
@@ -101,6 +108,7 @@ export function SkillsFilterBlock({
               subcategories={children}
               selectedIds={selectedIds}
               onToggle={onToggle}
+              onToggleGroup={onToggleGroup}
             />
           )}
         />

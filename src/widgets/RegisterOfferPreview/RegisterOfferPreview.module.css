@@ -7,9 +7,7 @@ div.overlay {
 div.preview {
   max-width: 1024px;
   max-height: 100%;
-  padding: 44px 60px 72px;
   overflow: auto;
-  gap: 40px;
   box-shadow: none;
   color: #253017;
   font-family: Roboto, var(--font-sans);
@@ -17,47 +15,12 @@ div.preview {
   overflow-wrap: anywhere;
 }
 
-.preview h2,
-.preview h3 {
+.preview h2 {
   color: inherit;
   font:
     500 var(--font-size-2xl) / 28px Jost,
     var(--font-sans);
   letter-spacing: -0.011em;
-}
-
-.preview h3 {
-  font-size: 32px;
-  line-height: 40px;
-}
-
-.preview h2 + p,
-.category {
-  color: inherit;
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.category {
-  margin-top: var(--space-xs);
-  color: #69735d;
-}
-
-.offer {
-  display: flex;
-  gap: 44px;
-}
-
-.details {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.description {
-  margin-block: 20px;
-  white-space: pre-wrap;
 }
 
 .error {
@@ -67,7 +30,7 @@ div.preview {
 
 .actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-top: auto;
 }
@@ -81,10 +44,5 @@ div.preview {
     gap: var(--space-lg);
     max-width: 488px;
     padding: var(--space-lg);
-  }
-
-  .offer {
-    flex-direction: column-reverse;
-    gap: var(--space-lg);
   }
 }

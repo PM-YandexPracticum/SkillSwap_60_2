@@ -1,5 +1,8 @@
-.createSkillPageContainer { 
-    padding: 44px 36px 60px;
+.createSkillPageContainer {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 44px 36px 60px;
 }
 
 .createSkillPageContent { 
