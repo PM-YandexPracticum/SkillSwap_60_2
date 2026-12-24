@@ -22,9 +22,10 @@ const truncate = (text: string, max = MAX_TAG_LENGTH) =>
 
 interface SkillTagsListProps {
   items: readonly SkillTagItem[]
+  truncateByWidth?: boolean
 }
 
-function SkillTagsList({ items }: SkillTagsListProps) {
+function SkillTagsList({ items, truncateByWidth = false }: SkillTagsListProps) {
   const visibleItems = items.slice(0, MAX_VISIBLE_TAGS)
   const hiddenCount = Math.max(0, items.length - MAX_VISIBLE_TAGS)
 
@@ -39,7 +40,7 @@ function SkillTagsList({ items }: SkillTagsListProps) {
             className={[styles.tag, categoryClass].filter(Boolean).join(' ')}
             title={item.name}
           >
-            {truncate(item.name)}
+            {truncateByWidth ? item.name : truncate(item.name)}
           </li>
         )
       })}
@@ -87,7 +88,7 @@ export function UserCardFull({
       <div className={styles.skillsSections}>
         <section className={styles.section}>
           <h3 className={styles.sectionTitle}>Может научить:</h3>
-          <SkillTagsList items={teachSkills} />
+          <SkillTagsList items={teachSkills} truncateByWidth />
         </section>
 
         <section className={styles.section}>

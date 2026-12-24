@@ -45,8 +45,7 @@
 }
 
 .tag {
-  display: inline-flex;
-  align-items: center;
+  display: block;
   max-width: 100%;
   padding: 8px 12px;
   border-radius: 20px;
