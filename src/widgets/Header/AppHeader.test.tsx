@@ -6,12 +6,17 @@ import { MemoryRouter } from 'react-router-dom'
 import { AppHeader } from './AppHeader'
 import authReducer from '@/store/slices/authSlice/authSlice'
 import usersReducer from '@/store/slices/usersSlice/usersSlice'
+import notificationsReducer from '@/store/slices/notificationsSlice/notificationsSlice'
 import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 import type { User } from '@/shared/types'
 
 function makeStore(preloadedState?: unknown) {
   return configureStore({
-    reducer: { auth: authReducer, users: usersReducer },
+    reducer: {
+      auth: authReducer,
+      users: usersReducer,
+      notifications: notificationsReducer,
+    },
     preloadedState,
   })
 }

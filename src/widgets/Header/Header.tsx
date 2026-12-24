@@ -8,6 +8,9 @@ import { SearchInput } from '@/components/ui/searchInput/searchInput'
 import { HeaderAccount, type HeaderAccountProps } from '@/components/ui/HeaderAccount'
 import { SkillsDirectory } from '../SkillsDirectory/ui/SkillsDirectory'
 import { ROUTES } from '@/shared/lib/constants'
+import { NotificationDropdown } from '@/components/NotificationDropdown'
+import type { NotificationData } from '@/components/ui/NotificationItem'
+import type { Notification } from '@/store/slices/notificationsSlice'
 
 import chevronDown from '@/shared/assets/icons/chevron-down.svg'
 import chevronUp from '@/shared/assets/icons/chevron-up.svg'
@@ -21,13 +24,29 @@ import styles from './Header.module.css'
 
 interface HeaderProps {
   currentUser: Pick<HeaderAccountProps, 'name' | 'avatarUrl'> | null
+  notifications?: readonly Notification[]
+  unreadCount?: number
   onLogout?: () => void
   onLogin?: () => void
   onSearch?: (query: string) => void
+  onReadNotification?: (id: string) => void
+  onReadAllNotifications?: () => void
+  onClearNotifications?: () => void
 }
 
-export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps) => {
+export const Header = ({
+  currentUser,
+  notifications = [],
+  unreadCount = 0,
+  onLogout,
+  onLogin,
+  onSearch,
+  onReadNotification,
+  onReadAllNotifications,
+  onClearNotifications,
+}: HeaderProps) => {
   const [isSkillsOpen, setIsSkillsOpen] = useState(false)
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -35,6 +54,13 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
   const navigate = useNavigate()
   const isFavoritesPage = location.pathname === ROUTES.FAVORITES
   const openAuth = (path: string) => navigate(path, { state: { from: location } })
+  const notificationData: NotificationData[] = notifications.map((item) => ({
+    id: item.id,
+    userId: item.userId,
+    title: item.message,
+    date: item.createdAt,
+    isRead: item.isRead,
+  }))
 
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
   const handleCloseSkills = () => setIsSkillsOpen(false)
@@ -92,12 +118,27 @@ export const Header = ({ currentUser, onLogout, onLogin, onSearch }: HeaderProps
 
           {currentUser ? (
             <>
-              <IconButton
-                icon={<img src={notification} alt="" className={styles.actionIcon} />}
-                ariaLabel="Уведомления"
-                variant="ghost"
-                size="medium"
-              />
+              <div className={styles.notificationWrapper}>
+                <IconButton
+                  icon={<img src={notification} alt="" className={styles.actionIcon} />}
+                  ariaLabel="Уведомления"
+                  variant="ghost"
+                  size="medium"
+                  onClick={() => setIsNotificationsOpen((value) => !value)}
+                />
+                {unreadCount > 0 && <span className={styles.notificationDot} />}
+                {isNotificationsOpen && (
+                  <div className={styles.notificationDropdown}>
+                    <NotificationDropdown
+                      notifications={notificationData}
+                      onRead={(id) => onReadNotification?.(id)}
+                      onNavigate={(userId) => navigate(ROUTES.PROFILE.replace(':id', userId))}
+                      onReadAll={() => onReadAllNotifications?.()}
+                      onClear={() => onClearNotifications?.()}
+                    />
+                  </div>
+                )}
+              </div>
 
               <IconButton
                 icon={

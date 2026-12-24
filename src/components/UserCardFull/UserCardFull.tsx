@@ -2,6 +2,12 @@ import { Button } from '@/components/ui/Button'
 import { UserCardUI } from '@/components/ui/UserCard/UserCard'
 import type { SkillTagItem, UserCardFullProps } from './types'
 import { useFavorite } from '@/shared/hooks/useFavorite'
+import { useState } from 'react'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { sendSwapRequest } from '@/store/slices/requestsSlice/requestsThunks'
+import { selectRequestStatusBySkill } from '@/store/slices/requestsSlice'
+import { ExchangeSuccessModal } from '@/components/ExchangeSuccessModal'
+import { Toast } from '@/components/ui/Toast'
 import styles from './UserCardFull.module.css'
 
 const MAX_VISIBLE_TAGS = 2
@@ -63,9 +69,29 @@ export function UserCardFull({
   className,
 }: UserCardFullProps) {
   const { isLiked, handleToggle } = useFavorite(id)
+  const dispatch = useAppDispatch()
+  const currentUserId = useAppSelector((state) => state.auth.session?.id)
+  const requestStatus = useAppSelector((state) =>
+    selectRequestStatusBySkill(state, id),
+  )
+  const [isSuccessOpen, setIsSuccessOpen] = useState(false)
+  const [isToastVisible, setIsToastVisible] = useState(false)
   const handleLikeChange = (nextIsLiked: boolean) => {
     onLikeChange?.(nextIsLiked)
     handleToggle()
+  }
+
+  const handleExchange = () => {
+    if (!currentUserId || requestStatus) return
+    void dispatch(
+      sendSwapRequest({
+        fromUserId: currentUserId,
+        toUserId: id,
+        skillId: id,
+      }),
+    )
+    setIsSuccessOpen(true)
+    setIsToastVisible(true)
   }
 
   return (
@@ -101,6 +127,27 @@ export function UserCardFull({
       >
         Подробнее
       </Button>
+      {currentUserId && (
+        <Button
+          variant="outline"
+          className={styles.detailsButton}
+          disabled={Boolean(requestStatus)}
+          onClick={handleExchange}
+        >
+          {requestStatus ? 'Обмен предложен' : 'Предложить обмен'}
+        </Button>
+      )}
+      {isSuccessOpen && (
+        <ExchangeSuccessModal onClose={() => setIsSuccessOpen(false)} />
+      )}
+      {isToastVisible && (
+        <Toast
+          title={`Вы предложили обмен ${name}`}
+          userId={id}
+          onNavigate={() => undefined}
+          onClose={() => setIsToastVisible(false)}
+        />
+      )}
     </article>
   )
 }

@@ -6,7 +6,10 @@ import { addNotification } from '../notificationsSlice'
 export const sendSwapRequest = createAsyncThunk(
   'requests/sendSwapRequest',
   async (payload: { fromUserId: string; toUserId: string; skillId: string }, { dispatch, getState }) => {
-    const state = getState() as { requests: { requests: SwapRequest[] } }
+    const state = getState() as {
+      requests: { requests: SwapRequest[] }
+      users: { items: Array<{ id: string; name: string }> }
+    }
     const exists = state.requests.requests.some(
       (r) =>
         r.fromUserId === payload.fromUserId &&
@@ -29,7 +32,9 @@ export const sendSwapRequest = createAsyncThunk(
         id: crypto.randomUUID(),
         userId: payload.fromUserId, // уведомление отправителю (по ТЗ)
         type: 'request',
-        message: `Вы предложили обмен по навыку`,
+        message: `Вы предложили обмен ${
+          state.users.items.find((user) => user.id === payload.toUserId)?.name ?? ''
+        }`.trim(),
         isRead: false,
         createdAt: now,
       })

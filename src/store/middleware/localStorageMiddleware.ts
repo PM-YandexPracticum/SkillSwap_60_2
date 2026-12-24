@@ -6,6 +6,8 @@ import { setSession } from '../slices/authSlice/authSlice'
 import {
   addNotification,
   clearNotifications,
+  clearReadNotifications,
+  markNotificationAsRead,
   markAllAsRead,
   setNotifications,
   type Notification,
@@ -62,7 +64,13 @@ export const localStorageMiddleware: Middleware = (store) => (next) => (action) 
   }
 
   if (
-    (addNotification.match(action) || markAllAsRead.match(action) || clearNotifications.match(action)) &&
+    (
+      addNotification.match(action) ||
+      markNotificationAsRead.match(action) ||
+      markAllAsRead.match(action) ||
+      clearNotifications.match(action) ||
+      clearReadNotifications.match(action)
+    ) &&
     before.notifications !== after.notifications
   ) {
     saveList(`${LOCAL_STORAGE_KEYS.NOTIFICATIONS}_${userId}`, after.notifications.notifications)
