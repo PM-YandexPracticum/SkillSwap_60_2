@@ -60,7 +60,7 @@
   align-items: center;
   padding: 8px 14px;
   border-radius: 999px;
-  background: #f3ebd3;
+  background: #e8ecf7;
   font-size: 13px;
   line-height: 16px;
   color: #2b2b2b;
@@ -89,26 +89,26 @@
   color: #2b2b2b;
 }
 
-.tagLearn[data-category='business'] {
+:is(.tagTeach, .tagLearn)[data-category='business'] {
   background: #eee7f7;
 }
 
-.tagLearn[data-category='art'] {
+:is(.tagTeach, .tagLearn)[data-category='art'] {
   background: #f7e7f2;
 }
 
-.tagLearn[data-category='languages'] {
+:is(.tagTeach, .tagLearn)[data-category='languages'] {
   background: #ebe5c5;
 }
 
-.tagLearn[data-category='education'] {
+:is(.tagTeach, .tagLearn)[data-category='education'] {
   background: #e7f2f6;
 }
 
-.tagLearn[data-category='home'] {
+:is(.tagTeach, .tagLearn)[data-category='home'] {
   background: #f7ebe5;
 }
 
-.tagLearn[data-category='health'] {
+:is(.tagTeach, .tagLearn)[data-category='health'] {
   background: #e9f7e7;
 }
