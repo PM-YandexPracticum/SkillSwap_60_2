@@ -20,7 +20,6 @@ describe('NotificationDropdown', () => {
         onNavigate={vi.fn()}
         onReadAll={onReadAll}
         onClear={onClear}
-        onClose={vi.fn()}
       />,
     )
     expect(within(screen.getByRole('region', { name: 'Новые уведомления' })).getByText('Новое')).toBeInTheDocument()
@@ -39,7 +38,6 @@ describe('NotificationDropdown', () => {
         onNavigate={vi.fn()}
         onReadAll={vi.fn()}
         onClear={vi.fn()}
-        onClose={vi.fn()}
       />,
     )
     expect(screen.getAllByText('Нет уведомлений')).toHaveLength(2)
@@ -60,7 +58,6 @@ describe('NotificationDropdown', () => {
           }
           onReadAll={() => setItems((prev) => prev.map((item) => ({ ...item, isRead: true })))}
           onClear={() => setItems((prev) => prev.filter((item) => !item.isRead))}
-          onClose={vi.fn()}
         />
       )
     }
@@ -73,27 +70,5 @@ describe('NotificationDropdown', () => {
     expect(within(screen.getByRole('region', { name: 'Новые уведомления' })).getByText('Нет уведомлений')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Очистить' }))
     expect(screen.getAllByText('Нет уведомлений')).toHaveLength(2)
-  })
-
-  describe('закрытие по клику вне', () => {
-    it('вызывает onClose при клике вне dropdown', () => {
-      const onClose = vi.fn()
-      render(
-        <div>
-          <NotificationDropdown
-            notifications={notifications}
-            onRead={vi.fn()}
-            onNavigate={vi.fn()}
-            onReadAll={vi.fn()}
-            onClear={vi.fn()}
-            onClose={onClose}
-          />
-          <div data-testid="outside">Вне dropdown</div>
-        </div>,
-      )
-
-      fireEvent.mouseDown(document.body)
-      expect(onClose).toHaveBeenCalledOnce()
-    })
   })
 })

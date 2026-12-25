@@ -167,5 +167,25 @@ describe('Header', () => {
       fireEvent.mouseDown(document.body)
       expect(screen.queryByText('Тест')).not.toBeInTheDocument()
     })
+
+    it('dropdown закрывается при повторном клике по колокольчику', () => {
+      renderHeader({
+        currentUser: mockUser,
+        notifications: mockNotifications,
+        unreadCount: 1,
+        onReadNotification: vi.fn(),
+        onReadAllNotifications: vi.fn(),
+        onClearNotifications: vi.fn(),
+      })
+
+      // Открываем dropdown
+      const bell = screen.getByRole('button', { name: 'Уведомления' })
+      fireEvent.click(bell)
+      expect(screen.getByText('Тест')).toBeInTheDocument()
+
+      // Закрываем повторным кликом
+      fireEvent.click(bell)
+      expect(screen.queryByText('Тест')).not.toBeInTheDocument()
+    })
   })
 })

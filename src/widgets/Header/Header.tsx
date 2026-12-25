@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button/index'
 import { Logo } from '@/components/ui/Logo/Logo'
@@ -64,6 +64,23 @@ export const Header = ({
     skillId: item.skillId,
   }))
 
+  // закрытие окна уведомлений вне
+  const notificationWrapperRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        notificationWrapperRef.current &&
+        !notificationWrapperRef.current.contains(event.target as Node)
+      ) {
+        setIsNotificationsOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
   const handleToggleSkills = () => setIsSkillsOpen((v) => !v)
   const handleCloseSkills = () => setIsSkillsOpen(false)
 
@@ -125,7 +142,7 @@ export const Header = ({
 
           {currentUser ? (
             <>
-              <div className={styles.notificationWrapper}>
+              <div className={styles.notificationWrapper} ref={notificationWrapperRef}>
                 <IconButton
                   icon={<img src={notification} alt="" className={styles.actionIcon} />}
                   ariaLabel="Уведомления"
@@ -145,7 +162,6 @@ export const Header = ({
                       }}
                       onReadAll={() => onReadAllNotifications?.()}
                       onClear={() => onClearNotifications?.()}
-                      onClose={() => setIsNotificationsOpen(false)}
                     />
                   </div>
                 )}

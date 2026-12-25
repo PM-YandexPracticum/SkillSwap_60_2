@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { NotificationItem, type NotificationData } from '@/components/ui/NotificationItem'
 import styles from './NotificationDropdown.module.css'
 
@@ -8,7 +7,6 @@ export interface NotificationDropdownProps {
   onNavigate: (skillId: string) => void
   onReadAll: () => void
   onClear: () => void
-  onClose: () => void
 }
 
 export function NotificationDropdown({
@@ -17,20 +15,7 @@ export function NotificationDropdown({
   onNavigate,
   onReadAll,
   onClear,
-  onClose,
 }: NotificationDropdownProps) {
-  const dropdownRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        onClose()
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [onClose])
 
   const sections = [
     { title: 'Новые уведомления', label: 'Прочитать все', isRead: false, action: onReadAll },
@@ -38,7 +23,7 @@ export function NotificationDropdown({
   ]
 
   return (
-    <div className={styles.dropdown} ref={dropdownRef}>
+    <div className={styles.dropdown}>
       {sections.map(({ title, label, isRead, action }) => {
         const items = notifications.filter((item) => item.isRead === isRead)
         return (
