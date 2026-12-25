@@ -145,6 +145,7 @@ export const Header = ({
                       }}
                       onReadAll={() => onReadAllNotifications?.()}
                       onClear={() => onClearNotifications?.()}
+                      onClose={() => setIsNotificationsOpen(false)}
                     />
                   </div>
                 )}

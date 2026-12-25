@@ -44,7 +44,7 @@ import {
   clearRegistrationSuccess,
   selectIsRegistrationSuccess,
 } from '@/store/slices/authSlice/authSlice'
-import { ActiveFiltersList } from '../../widgets/ActiveFiltersList/ActiveFiltersList.tsx'
+import { ActiveFiltersList } from '@/components/ui/ActiveFiltersList'
 import styles from './CatalogPage.module.css';
 
 const SUBCATEGORY_MAP = new Map(subcategories.map((item) => [item.id, item]))

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Header } from './Header'
+import type { Notification } from '@/store/slices/notificationsSlice'
 import type { User } from '@/shared/types'
 
 const mockUser: User = {
@@ -132,6 +133,39 @@ describe('Header', () => {
       renderHeader({ currentUser: mockUser }, ['/catalog'])
       const btn = screen.getByRole('button', { name: 'Избранное' })
       expect(btn).toHaveAttribute('aria-pressed', 'false')
+    })
+  })
+
+  describe('уведомления', () => {
+    const mockNotifications: Notification[] = [
+      {
+        id: 'n1',
+        userId: 'u1',
+        type: 'request',
+        message: 'Тест',
+        isRead: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        skillId: 's1',
+      },
+    ]
+
+    it('dropdown закрывается при клике вне', () => {
+      renderHeader({
+        currentUser: mockUser,
+        notifications: mockNotifications,
+        unreadCount: 1,
+        onReadNotification: vi.fn(),
+        onReadAllNotifications: vi.fn(),
+        onClearNotifications: vi.fn(),
+      })
+
+      // Открываем dropdown
+      fireEvent.click(screen.getByRole('button', { name: 'Уведомления' }))
+      expect(screen.getByText('Тест')).toBeInTheDocument()
+
+      // Кликаем вне dropdown
+      fireEvent.mouseDown(document.body)
+      expect(screen.queryByText('Тест')).not.toBeInTheDocument()
     })
   })
 })
